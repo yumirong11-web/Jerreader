@@ -31,3 +31,6 @@ PrivateTestFixtures/
 
 # Signing credentials
 keystore.properties
+
+androidApp/release/
+gradle/gradle-daemon-jvm.properties
