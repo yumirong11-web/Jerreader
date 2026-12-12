@@ -28,8 +28,8 @@ android {
         applicationId = "com.jerreader.android"
         minSdk = 24
         targetSdk = 36
-        versionCode = 86
-        versionName = "2.8.0"
+        versionCode = 8601
+        versionName = "2.8.0-personal.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -58,6 +58,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            applicationIdSuffix = ".debug"
         }
     }
 

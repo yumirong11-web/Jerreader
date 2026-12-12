@@ -34,3 +34,9 @@ keystore.properties
 
 androidApp/release/
 gradle/gradle-daemon-jvm.properties
+
+# idioms data
+/androidApp/src/main/assets/idioms/
+
+# Android Studio build output
+/androidApp/debug/
