@@ -165,6 +165,9 @@ import com.jerreader.shared.ui.WordLookupCardState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import com.jerreader.android.ui.RelatedIdiomsSection
+import com.jerreader.shared.idiom.IdiomLookupRequest
+import com.jerreader.shared.idiom.IdiomMatch
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -251,6 +254,13 @@ class ReaderActivity : AppCompatActivity() {
     private var isCurrentTranslationFavorited by mutableStateOf(false)
     private var isAddingCurrentWordToVocabulary by mutableStateOf(false)
     private var isCurrentWordInVocabulary by mutableStateOf(false)
+    /** Related idioms of the sentence being translated; examples stay on the learning card. */
+    internal var relatedIdioms by mutableStateOf<com.jerreader.shared.idiom.IdiomLookupResult?>(null)
+        private set
+    private var relatedIdiomSentence: String? = null
+    private var idiomLookupJob: Job? = null
+    private var idiomLookupRequest = 0L
+    private var savedIdiomIds by mutableStateOf<Set<Long>>(emptySet())
 
     internal var translationCardFrameForTesting: RectF? = null
         private set
@@ -1363,6 +1373,7 @@ class ReaderActivity : AppCompatActivity() {
                     onSelectionInvalidated = ::clearTransientCardPresentation,
                     appearance = { currentAppearance },
                     onBlankTap = ::handleContentTap,
+                    onIdiomContext = ::startRelatedIdiomLookup,
                     tapPageTurnsAvailable = { !scrollModeBlocksPageTurns() }
                 )
                 tapTranslationController = tapController
@@ -2730,6 +2741,18 @@ class ReaderActivity : AppCompatActivity() {
                         // translator names itself and its language packs.
                         loadingTitle = if (onDeviceTranslation) ON_DEVICE_LOADING_TITLE else "正在翻译…",
                         loadingDetail = if (onDeviceTranslation) ON_DEVICE_LOADING_DETAIL else "正在安全请求所选 AI 服务",
+                        // Related idioms stay under the translation in every phase, including a failure.
+                        belowTranslation = relatedIdioms?.takeIf { it.matches.isNotEmpty() }?.let { result ->
+                            {
+                                RelatedIdiomsSection(
+                                    result = result,
+                                    savedIds = savedIdiomIds,
+                                    onToggleFavorite = { match, favorite ->
+                                        toggleIdiomInLearning(match, translation.sourceText, favorite)
+                                    }
+                                )
+                            }
+                        },
                         // 原文 before 关闭 (as the comic card has since 2.6.0): opens
                         // the passage under the translation with 注音 and 修订.
                         source = translation.sourceText.trim().takeIf { it.isNotEmpty() }?.let { sourceText ->
@@ -3072,6 +3095,68 @@ class ReaderActivity : AppCompatActivity() {
         floatingLayer?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
+    /** The tap path is the only caller: manual selections never parse idioms. */
+    private fun startRelatedIdiomLookup(sentence: String, focusStart: Int, focusEnd: Int, word: String) {
+        idiomLookupJob?.cancel()
+        relatedIdioms = null
+        relatedIdiomSentence = sentence
+        savedIdiomIds = emptySet()
+        val request = ++idiomLookupRequest
+        idiomLookupJob = lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    graph.idiomLookupService.find(
+                        IdiomLookupRequest(
+                            sentence = sentence,
+                            focusStart = focusStart,
+                            focusEnd = focusEnd,
+                            language = LanguageCode.ENGLISH
+                        )
+                    )
+                }
+            }.getOrNull()
+            if (request != idiomLookupRequest) return@launch
+            relatedIdioms = result
+            savedIdiomIds = result?.matches.orEmpty().mapNotNull { match ->
+                val key = com.jerreader.android.learning.LearningRecordRepository.IDIOM_PREFIX + match.entryId
+                if (graph.learningRecords.word(key)?.isFavorite == true) match.entryId else null
+            }.toSet()
+        }
+    }
+
+    private fun toggleIdiomInLearning(match: IdiomMatch, sentence: String, favorite: Boolean) {
+        lifecycleScope.launch {
+            runCatching {
+                if (favorite) {
+                    graph.learningRecords.addIdiom(
+                        match = match,
+                        sentence = sentence,
+                        bookId = book?.id,
+                        bookTitle = book?.title,
+                        locatorJson = currentTranslationLocatorJson ?: latestLocatorJson
+                    )
+                } else {
+                    graph.learningRecords.setWordFavorite(
+                        com.jerreader.android.learning.LearningRecordRepository.IDIOM_PREFIX + match.entryId,
+                        false
+                    )
+                }
+            }.onSuccess {
+                savedIdiomIds = if (favorite) savedIdiomIds + match.entryId else savedIdiomIds - match.entryId
+            }.onFailure {
+                android.util.Log.w("JerreaderIdioms", "Could not toggle idiom in the notebook", it)
+            }
+        }
+    }
+
+    private fun clearRelatedIdioms() {
+        idiomLookupJob?.cancel()
+        idiomLookupJob = null
+        relatedIdioms = null
+        relatedIdiomSentence = null
+        savedIdiomIds = emptySet()
+    }
+
     /** Clears cards without touching the always-visible PDF highlight layer. */
     private fun clearTransientCardPresentation() {
         currentTranslationState = null
@@ -3085,6 +3170,7 @@ class ReaderActivity : AppCompatActivity() {
         popupAvoidanceY = 0f
         forgetTranslationCardAI()
         lookupTally = null
+        clearRelatedIdioms()
         setFloatingLayerVisible(false)
     }
 
@@ -3096,6 +3182,7 @@ class ReaderActivity : AppCompatActivity() {
         pdfTranslationController?.clearSelection()
         currentTranslationState = null
         currentTranslationLocatorJson = null
+        clearRelatedIdioms()
         isCurrentTranslationFavorited = false
         isAddingCurrentWordToVocabulary = false
         isCurrentWordInVocabulary = false

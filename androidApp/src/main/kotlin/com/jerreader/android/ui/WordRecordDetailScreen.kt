@@ -84,6 +84,9 @@ fun WordRecordDetailScreen(
     val definitions = remember(record.definitionsText) {
         record.definitionsText.split(LearningRecordRepository.DEFINITION_SEPARATOR).filter(String::isNotBlank)
     }
+    val examples = remember(record.examplesText) {
+        record.examplesText?.split(LearningRecordRepository.EXAMPLE_SEPARATOR)?.filter(String::isNotBlank).orEmpty()
+    }
     val favorite = record.isFavorite
     // iOS: success when the word is saved, a light tick when it is removed.
     var shownFavorite by remember(record.lookupKey) { mutableStateOf(favorite) }
@@ -105,7 +108,7 @@ fun WordRecordDetailScreen(
                 WordEntryCard(
                     surfaceForm = record.surfaceForm,
                     languageName = language,
-                    eyebrow = wordEntryEyebrow(record.usageNote),
+                    eyebrow = if (record.lookupKey.startsWith(LearningRecordRepository.IDIOM_PREFIX)) "习语释义" else wordEntryEyebrow(record.usageNote),
                     definitions = definitions,
                     lemma = record.lemma,
                     reading = record.reading,
@@ -127,6 +130,7 @@ fun WordRecordDetailScreen(
                 ) {
                     record.usageNote?.takeIf(String::isNotBlank)?.let { WordEntrySection("来源与用法", JerreaderIcon.INFO, it) }
                     record.inflectionNote?.takeIf(String::isNotBlank)?.let { WordEntrySection("活用说明", JerreaderIcon.SWAP, it) }
+                    if (examples.isNotEmpty()) WordEntryExamples(examples.map { WordExample(it) })
                     record.aiAnalysis?.takeIf(String::isNotBlank)?.let { analysis ->
                         WordEntryDisclosure("展开 AI 语境建议") {
                             WordEntrySection("AI 语境建议（需结合原句核对）", JerreaderIcon.NOTE, analysis)

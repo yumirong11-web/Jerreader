@@ -65,12 +65,14 @@ class LearningMigrationTest {
     @Test fun version9RowsSurviveAndTheNewTableWorks() = runBlocking {
         createVersion9()
         val database = Room.databaseBuilder(context, JerreaderDatabase::class.java, name)
-            .addMigrations(JerreaderDatabase.MIGRATION_9_10).allowMainThreadQueries().build()
+            .addMigrations(JerreaderDatabase.MIGRATION_9_10, JerreaderDatabase.MIGRATION_10_11)
+            .allowMainThreadQueries().build()
         try {
             val dao = database.learningDao()
             val word = dao.word("ja|食べる")!!
             assertEquals("パンを食べる。", word.sentenceContext)
             assertEquals(3, word.lookupCount)
+            assertNull(word.examplesText)
             val favorite = dao.translationFavorite("fav-1")!!
             assertEquals("""{"p":1}""", favorite.practiceJson)
             // The new columns take their defaults.

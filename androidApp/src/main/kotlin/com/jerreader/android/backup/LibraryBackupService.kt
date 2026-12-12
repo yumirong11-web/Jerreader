@@ -966,6 +966,7 @@ private fun wordJson(record: WordLookupEntity) = JSONObject()
     .put("isFavorite", record.isFavorite)
     .put("isInHistory", record.isInHistory)
     .put("reviewJson", record.reviewJson)
+    .put("examplesText", record.examplesText)
 
 private fun wordEntity(json: JSONObject) = WordLookupEntity(
     lookupKey = json.getString("lookupKey"),
@@ -988,7 +989,8 @@ private fun wordEntity(json: JSONObject) = WordLookupEntity(
     lastLookedUpAtEpochMillis = json.optLong("lastLookedUpAtEpochMillis"),
     isFavorite = json.optBoolean("isFavorite"),
     isInHistory = json.optBoolean("isInHistory", true),
-    reviewJson = json.optStringOrNull("reviewJson")
+    reviewJson = json.optStringOrNull("reviewJson"),
+    examplesText = json.optStringOrNull("examplesText")
 )
 
 private fun favoriteJson(record: TranslationFavoriteEntity) = JSONObject()

@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ReadingAnnotationEntity::class,
         TranslationCacheEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class JerreaderDatabase : RoomDatabase() {
@@ -41,7 +41,8 @@ abstract class JerreaderDatabase : RoomDatabase() {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
-            MIGRATION_9_10
+            MIGRATION_9_10,
+            MIGRATION_10_11
         ).build()
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -187,6 +188,13 @@ abstract class JerreaderDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE translation_favorites ADD COLUMN pageIndex INTEGER")
                 db.execSQL("ALTER TABLE translation_favorites ADD COLUMN regionJson TEXT")
                 db.execSQL("ALTER TABLE translation_favorites ADD COLUMN cropFileName TEXT")
+            }
+        }
+
+        /** Idioms keep their examples in the notebook without touching the book. */
+        internal val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE word_lookup_records ADD COLUMN examplesText TEXT")
             }
         }
 

@@ -526,6 +526,13 @@ private fun NotebookWordCard(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (item.isIdiom) {
+                            Text(
+                                "习语",
+                                style = JerreaderLearningType.caption.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                         if (showsStatus) LearningStatusChip(item.status)
                     }
                     item.reading?.takeIf(String::isNotBlank)?.let {

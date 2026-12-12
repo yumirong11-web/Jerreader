@@ -38,7 +38,9 @@ data class NotebookWordItem(
     val activityAt: Long,
     val haystack: String,
     /** When it was last met in each book, for the shelf's order. */
-    val bookActivity: Map<String, Long> = emptyMap()
+    val bookActivity: Map<String, Long> = emptyMap(),
+    /** True for an idiom saved from the reader's translation card. */
+    val isIdiom: Boolean = false
 )
 
 /** The menu on the right of 词语's status bar. */
@@ -257,7 +259,8 @@ fun buildNotebookData(
             isDue = VocabularyStatusRules.isDue(state, now),
             activityAt = activity,
             haystack = haystack,
-            bookActivity = bookActivity
+            bookActivity = bookActivity,
+            isIdiom = word.lookupKey.startsWith(LearningRecordRepository.IDIOM_PREFIX)
         )
     }
     val sentenceItems = favorites.map { favorite ->

@@ -10,7 +10,9 @@ import com.jerreader.android.library.ImmutablePublicationStore
 import com.jerreader.android.library.LibraryBookService
 import com.jerreader.android.library.LibraryImportService
 import com.jerreader.android.lexical.DefaultLexicalLookupService
+import com.jerreader.android.lexical.IdiomPackStore
 import com.jerreader.android.lexical.ResilientLexicalLookupService
+import com.jerreader.android.lexical.SqliteIdiomLookupService
 import com.jerreader.android.learning.LearningRecordRepository
 import com.jerreader.android.reader.ReaderRecordRepository
 import com.jerreader.android.reader.ReadiumEnvironment
@@ -103,6 +105,9 @@ class AppGraph(application: Application, val database: JerreaderDatabase = Jerre
         DefaultLexicalLookupService(offline = offlineDictionary),
         translationService as com.jerreader.shared.translation.ContextExplanationService
     )
+    val idiomPackStore = IdiomPackStore(application)
+    val idiomLookupService: com.jerreader.shared.idiom.IdiomLookupService =
+        SqliteIdiomLookupService(idiomPackStore)
     val speechService = AndroidSpeechService(application)
     val backupDirectory = BackupDirectoryStore(application)
     val backupPolicy = BackupPolicyStore(application)
@@ -120,6 +125,11 @@ class AppGraph(application: Application, val database: JerreaderDatabase = Jerre
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
+        // Saved idioms keep their notebook row; refresh its definitions/examples from
+        // the current pack so replacing the pack (e.g. with Chinese glosses) shows through.
+        applicationScope.launch {
+            runCatching { learningRecords.refreshIdioms(idiomPackStore) }
+        }
         // 2.7.0: the words recorded before it get one encounter each, once, in the background.
         val preferences = application.getSharedPreferences("jerreader_learning", android.content.Context.MODE_PRIVATE)
         if (!preferences.getBoolean(ENCOUNTER_BACKFILL_FLAG, false)) {

@@ -5,6 +5,8 @@ import com.jerreader.android.data.SOURCE_BOOK
 import com.jerreader.android.data.TranslationFavoriteEntity
 import com.jerreader.android.data.WordEncounterEntity
 import com.jerreader.android.data.WordLookupEntity
+import com.jerreader.android.lexical.IdiomPackStore
+import com.jerreader.shared.idiom.IdiomMatch
 import com.jerreader.shared.learning.EncounterStamp
 import com.jerreader.shared.learning.IntroducedToday
 import com.jerreader.shared.learning.ReviewCandidate
@@ -188,6 +190,86 @@ class LearningRecordRepository(
         dao.upsertWord(record)
         if (encounter != null) recordEncounter(key, encounter)
         return LookupWrite(record, relookup?.second == true)
+    }
+
+    suspend fun word(key: String): WordLookupEntity? = dao.word(key)
+
+    /**
+     * Adds an idiom to the notebook as a word-like entry keyed by its stable
+     * pack id. Adding the same idiom from another sentence keeps one row and
+     * records another encounter, so the review card can show both sentences.
+     */
+    suspend fun addIdiom(
+        match: IdiomMatch,
+        sentence: String?,
+        bookId: String?,
+        bookTitle: String?,
+        locatorJson: String?
+    ): WordLookupEntity {
+        val key = IDIOM_PREFIX + match.entryId
+        val timestamp = now()
+        val existing = dao.word(key)
+        val examples = match.examples.joinToString(EXAMPLE_SEPARATOR)
+        val record = WordLookupEntity(
+            lookupKey = key,
+            surfaceForm = match.phrase.trimStart('*', '~').trim(),
+            lemma = null,
+            reading = null,
+            language = "en",
+            partOfSpeech = null,
+            definitionsText = match.definitions.joinToString(DEFINITION_SEPARATOR),
+            inflectionNote = null,
+            usageNote = "离线习语词典",
+            aiAnalysis = existing?.aiAnalysis,
+            aiProviderIdentifier = existing?.aiProviderIdentifier,
+            sentenceContext = sentence ?: existing?.sentenceContext,
+            sourceBookId = bookId ?: existing?.sourceBookId,
+            sourceBookTitle = bookTitle ?: existing?.sourceBookTitle,
+            providerIdentifier = "idiom-pack",
+            lookupCount = existing?.lookupCount ?: 1,
+            createdAtEpochMillis = existing?.createdAtEpochMillis ?: timestamp,
+            lastLookedUpAtEpochMillis = timestamp,
+            isFavorite = true,
+            isInHistory = true,
+            reviewJson = existing?.reviewJson,
+            examplesText = examples.takeIf(String::isNotEmpty) ?: existing?.examplesText
+        )
+        dao.upsertWord(record)
+        recordEncounter(
+            key,
+            EncounterInput(
+                bookId = bookId,
+                bookTitle = bookTitle,
+                sentence = sentence,
+                surface = match.phrase,
+                locatorJson = locatorJson
+            )
+        )
+        return record
+    }
+
+    /** Refreshes saved idioms' definitions/examples from the current pack (e.g. after it gains Chinese glosses). */
+    suspend fun refreshIdioms(pack: IdiomPackStore) {
+        val records = dao.allWords().filter { it.lookupKey.startsWith(IDIOM_PREFIX) }
+        if (records.isEmpty()) return
+        for (record in records) {
+            val id = record.lookupKey.removePrefix(IDIOM_PREFIX).toLongOrNull() ?: continue
+            val entry = pack.entry(id) ?: continue
+            val phrase = entry.phrase.trimStart('*', '~').trim()
+            val definitions = entry.definitions.joinToString(DEFINITION_SEPARATOR)
+            val examples = entry.examples.joinToString(EXAMPLE_SEPARATOR).takeIf(String::isNotEmpty)
+                ?: record.examplesText
+            if (record.surfaceForm != phrase || record.definitionsText != definitions ||
+                record.examplesText != examples) {
+                dao.upsertWord(
+                    record.copy(
+                        surfaceForm = phrase,
+                        definitionsText = definitions,
+                        examplesText = examples
+                    )
+                )
+            }
+        }
     }
 
     /**
@@ -640,6 +722,9 @@ class LearningRecordRepository(
 
     companion object {
         const val DEFINITION_SEPARATOR = "\u001F"
+        const val EXAMPLE_SEPARATOR = "\u001E"
+        /** Stable notebook key of an idiom: its source `id` in the pack. */
+        const val IDIOM_PREFIX = "idiom:en:"
 
         /**
          * The sentence of [context] that holds [word] (its first occurrence): the line a card's

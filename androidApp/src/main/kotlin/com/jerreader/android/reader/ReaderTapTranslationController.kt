@@ -54,6 +54,8 @@ class ReaderTapTranslationController(
      * can show or hide its bars the way iOS does for an empty hit.
      */
     private val onBlankTap: (() -> Unit)? = null,
+    /** The tapped sentence and word, for related idioms; only the tap path calls it. */
+    private val onIdiomContext: ((sentence: String, focusStart: Int, focusEnd: Int, word: String) -> Unit)? = null,
     /**
      * False while the book scrolls: a tap near the left or right edge then
      * translates like any other tap instead of jumping a whole chapter, which
@@ -404,7 +406,30 @@ class ReaderTapTranslationController(
             onHighlightChanged?.invoke(emptyList())
             return null
         }
+        notifyIdiomContext(text, start, end, caret)
         return translateSelection(selection, TappedSentence(text, start, end))
+    }
+
+    /**
+     * Tells the reader which sentence and word the tap is translating, so it
+     * can look for idioms related to that word. Manual selections have no
+     * caret and never call this.
+     */
+    private fun notifyIdiomContext(text: String, start: Int, end: Int, caret: Int) {
+        val callback = onIdiomContext ?: return
+        val hint = bookLanguageHint()
+        if (hint != null && hint != LanguageCode.ENGLISH) return
+        val sentence = text.substring(start, end)
+        if (sentence.none { it in 'A'..'Z' || it in 'a'..'z' }) return
+        val tokens = AndroidWordBoundaryTokenizer().tokenize(sentence, LanguageCode.ENGLISH)
+        if (tokens.isEmpty()) return
+        val localCaret = (caret - start).coerceIn(0, sentence.length)
+        val token = tokens.firstOrNull { localCaret >= it.start && localCaret < it.endExclusive }
+            ?: tokens.minByOrNull {
+                minOf(kotlin.math.abs(it.start - localCaret), kotlin.math.abs(it.endExclusive - localCaret))
+            }
+            ?: return
+        callback(sentence, token.start, token.endExclusive, token.text)
     }
 
     /** The base text of a tapped block and where its sentence lies in it. */

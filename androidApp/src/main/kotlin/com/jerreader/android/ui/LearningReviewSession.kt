@@ -134,7 +134,9 @@ internal data class ReviewCard(
     val subject: ReviewSubject,
     val encounter: WordEncounterEntity?,
     val status: VocabularyStatus,
-    val bookId: String?
+    val bookId: String?,
+    /** An idiom's places in the books (at most two), shown as 原文例句 on the back. */
+    val sources: List<WordEncounterEntity> = emptyList()
 )
 
 /** Where 回到原文 goes: a book, a saved place, and a comic balloon to outline. */
@@ -169,12 +171,18 @@ private suspend fun loadReviewCard(graph: AppGraph, candidate: ReviewCandidate, 
             val state = WordReviewCodec.decode(word.reviewJson)
             if (!reviewStateInQueue(state)) return null
             val encounter = repository.reviewEncounter(word.lookupKey, state.answers.size, scopeBookId)
+            val sources = if (word.lookupKey.startsWith(LearningRecordRepository.IDIOM_PREFIX)) {
+                repository.encounters(word.lookupKey).take(2)
+            } else {
+                emptyList()
+            }
             ReviewCard(
                 id = candidate.id,
                 subject = ReviewSubject.Word(word),
                 encounter = encounter,
                 status = VocabularyStatusRules.of(state),
-                bookId = encounter?.bookId ?: word.sourceBookId
+                bookId = encounter?.bookId ?: word.sourceBookId,
+                sources = sources
             )
         }
         ReviewItemKind.SENTENCE -> {
@@ -586,6 +594,39 @@ private fun ReviewRunningCard(
                         word.definitionsText.replace(LearningRecordRepository.DEFINITION_SEPARATOR, "；"),
                         style = JerreaderLearningType.body
                     )
+                    // Examples live on the learning card, never in the reading lookup.
+                    val examples = word.examplesText
+                        ?.split(LearningRecordRepository.EXAMPLE_SEPARATOR)
+                        ?.filter(String::isNotBlank)
+                        .orEmpty()
+                    if (examples.isNotEmpty()) {
+                        Text(
+                            "例句",
+                            style = JerreaderLearningType.caption.copy(fontWeight = FontWeight.SemiBold),
+                            color = secondary
+                        )
+                        examples.forEach { example ->
+                            Text(
+                                example,
+                                style = JerreaderLearningType.body.copy(fontFamily = jerreaderSerifFamily(example))
+                            )
+                        }
+                    }
+                    if (card.sources.size > 1) {
+                        Text(
+                            "原文例句",
+                            style = JerreaderLearningType.caption.copy(fontWeight = FontWeight.SemiBold),
+                            color = secondary
+                        )
+                        card.sources.forEach { source ->
+                            source.sentence?.takeIf(String::isNotBlank)?.let { sentence ->
+                                Text(
+                                    sentence,
+                                    style = JerreaderLearningType.body.copy(fontFamily = jerreaderSerifFamily(sentence))
+                                )
+                            }
+                        }
+                    }
                     if (encounter != null) {
                         if (crop != null && !sentence.isNullOrBlank()) ReviewLabelled("识字原文", sentence)
                         encounter.translation?.takeIf(String::isNotBlank)?.let { ReviewLabelled("译文", it) }

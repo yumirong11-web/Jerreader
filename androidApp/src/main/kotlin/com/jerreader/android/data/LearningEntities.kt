@@ -33,7 +33,9 @@ data class WordLookupEntity(
     val lastLookedUpAtEpochMillis: Long,
     val isFavorite: Boolean,
     val isInHistory: Boolean,
-    val reviewJson: String? = null
+    val reviewJson: String? = null,
+    /** Idiom pack examples; shown on the learning/review card, never in the reading lookup. */
+    val examplesText: String? = null
 )
 
 @Entity(
