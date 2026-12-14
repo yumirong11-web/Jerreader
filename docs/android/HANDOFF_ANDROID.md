@@ -32,29 +32,29 @@ Android 版与 iOS 1.0.2 在**除备份中心以外**的全部功能上对齐：
 
 ### shared（共享层，commonMain）
 
-| 包 | 职责 |
-| --- | --- |
-| `domain` | `BookFormat`、`LanguageCode` 等跨平台枚举 |
-| `library` | 书架模型、仓储协议、阅读外观 `ReaderAppearance`、标记色 `ReaderAnnotationColor` |
-| `translation` | 翻译协议与模型、输入策略、跨页句段扩展、Mock |
-| `lexical` | 查词协议、词形分析、内置基础词典、Mock |
-| `ui` | Compose Multiplatform 界面：书架、阅读器组件、译文卡、词卡、操作指南、`JerreaderTheme` |
+| 包            | 职责                                                                                   |
+|---------------|----------------------------------------------------------------------------------------|
+| `domain`      | `BookFormat`、`LanguageCode` 等跨平台枚举                                              |
+| `library`     | 书架模型、仓储协议、阅读外观 `ReaderAppearance`、标记色 `ReaderAnnotationColor`        |
+| `translation` | 翻译协议与模型、输入策略、跨页句段扩展、Mock                                           |
+| `lexical`     | 查词协议、词形分析、内置基础词典、Mock                                                 |
+| `ui`          | Compose Multiplatform 界面：书架、阅读器组件、译文卡、词卡、操作指南、`JerreaderTheme` |
 
-`shared/src/iosMain` 目前只有一个占位 `MainViewController`，**尚未接入 iOS 工程**。iOS 端仍是纯 Swift，两端目前是「同一套设计与协议、各自实现」，不是「共享二进制」。
+`shared/src/iosMain` 目前只有一个占位 `mainViewController`，**尚未接入 iOS 工程**。iOS 端仍是纯 Swift，两端目前是「同一套设计与协议、各自实现」，不是「共享二进制」。
 
 ### androidApp
 
-| 包 | 职责 |
-| --- | --- |
-| `library` | SAF 导入、不可变出版物存储、DOCX/TXT→EPUB 转换、完整性校验 |
-| `data` | Room 实体与 DAO：书籍、阅读记录（书签/批注）、学习记录、翻译缓存 |
-| `reader` | `ReaderActivity`、Readium 环境、点按翻译、点按查词、PDF 翻译、偏好映射 |
-| `translation` | 翻译服务组合、直连 AI/代理适配、本机 ML Kit、加密凭据存储、缓存 |
-| `lexical` | 中文维基词典适配、内置词典优先的生产组合 |
-| `learning` | 生词本与译文收藏仓储 |
-| `settings` | 应用级偏好 |
-| `speech` | TTS，**与 iOS 一致保持关闭**，未开放入口 |
-| `ui` | 底部导航、学习页、设置页 |
+| 包            | 职责                                                                   |
+|---------------|------------------------------------------------------------------------|
+| `library`     | SAF 导入、不可变出版物存储、DOCX/TXT→EPUB 转换、完整性校验             |
+| `data`        | Room 实体与 DAO：书籍、阅读记录（书签/批注）、学习记录、翻译缓存       |
+| `reader`      | `ReaderActivity`、Readium 环境、点按翻译、点按查词、PDF 翻译、偏好映射 |
+| `translation` | 翻译服务组合、直连 AI/代理适配、本机 ML Kit、加密凭据存储、缓存        |
+| `lexical`     | 中文维基词典适配、内置词典优先的生产组合                               |
+| `learning`    | 生词本与译文收藏仓储                                                   |
+| `settings`    | 应用级偏好                                                             |
+| `speech`      | TTS，**与 iOS 一致保持关闭**，未开放入口                               |
+| `ui`          | 底部导航、学习页、设置页                                               |
 
 依赖注入是手写的 `AppGraph`（`JerreaderApplication.kt`），没有 DI 框架。
 
@@ -119,18 +119,18 @@ scripts/package_android_parity.sh
 
 ## 5. 与 iOS 的关键对应关系
 
-| iOS | Android |
-| --- | --- |
-| Readium Swift Toolkit `3d8bcdc` | Readium Kotlin Toolkit 3.3.0 |
-| SwiftData | Room（`androidApp/schemas` 保存导出的 schema） |
-| Apple Translation（免 Key 默认） | ML Kit 本机翻译（免 Key 默认） |
-| Vision OCR | ML Kit Text Recognition（含日文识别器） |
-| Keychain | Android Keystore 加密的 SharedPreferences |
-| `UIDocumentPicker` 导入副本 | Storage Access Framework |
-| `JerreaderTheme.swift` | `shared/ui/JerreaderTheme.kt`（accent RGB 与 canvas/paper 公式同源） |
-| `ReadingAnnotationColor` | `shared/library/ReaderAnnotationColor.kt`（标识/名称/透明度同源） |
-| `ReaderCrossPage*` | `shared/translation/ReaderCrossPageExpansion.kt` |
-| `AppGuideView` | `shared/ui/AppGuideScreen.kt`（去掉备份一节） |
+| iOS                              | Android                                                              |
+|----------------------------------|----------------------------------------------------------------------|
+| Readium Swift Toolkit `3d8bcdc`  | Readium Kotlin Toolkit 3.3.0                                         |
+| SwiftData                        | Room（`androidApp/schemas` 保存导出的 schema）                       |
+| Apple Translation（免 Key 默认） | ML Kit 本机翻译（免 Key 默认）                                       |
+| Vision OCR                       | ML Kit Text Recognition（含日文识别器）                              |
+| Keychain                         | Android Keystore 加密的 SharedPreferences                            |
+| `UIDocumentPicker` 导入副本      | Storage Access Framework                                             |
+| `JerreaderTheme.swift`           | `shared/ui/JerreaderTheme.kt`（accent RGB 与 canvas/paper 公式同源） |
+| `ReadingAnnotationColor`         | `shared/library/ReaderAnnotationColor.kt`（标识/名称/透明度同源）    |
+| `ReaderCrossPage*`               | `shared/translation/ReaderCrossPageExpansion.kt`                     |
+| `AppGuideView`                   | `shared/ui/AppGuideScreen.kt`（去掉备份一节）                        |
 
 ### 不变量：导入的书是只读输入
 

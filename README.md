@@ -5,8 +5,8 @@
 
 Jerreader 是一款面向中、英、日文阅读与学习的 iOS / Android 电子书阅读器。它以原文阅读为主，查词、翻译和解释按需显示，不会把译文写进原书。简体中文系统的桌面显示名为“读鼠”，工程名、包名和应用内品牌仍使用 `Jerreader`。
 
-| 平台 | 当前版本 | 开发者 | 许可 |
-|---|---|---|---|
+| 平台                            | 当前版本          | 开发者     | 许可           |
+|---------------------------------|-------------------|------------|----------------|
 | iOS 18+ · Android 7.0+（arm64） | 2.8.0（build 86） | Jerry Wong | [MIT](LICENSE) |
 
 ## 主要功能
@@ -122,14 +122,14 @@ iOS 只通过 `scripts/safe_xcodebuild.sh` 构建，默认是 generic iOS device
 
 ## 项目结构
 
-| 目录 | 用途 |
-|---|---|
-| `Jerreader/` | iOS App：SwiftUI、SwiftData 与 Readium Swift Toolkit |
-| `JerreaderTests/`、`JerreaderUITests/` | iOS 单元测试和界面测试 |
-| `androidApp/` | Android App：Compose、Room 与 Readium Kotlin Toolkit |
-| `shared/` | Android 用的 Kotlin 共用模块；`shared/parity/` 是两端共用的对拍用例，`shared/dictionaries/` 是内置中日词典 |
-| `scripts/` | 构建、测试和打包脚本 |
-| `docs/` | 架构说明、各版本维护记录、历史交接记录和第三方许可 |
+| 目录                                   | 用途                                                                                                       |
+|----------------------------------------|------------------------------------------------------------------------------------------------------------|
+| `Jerreader/`                           | iOS App：SwiftUI、SwiftData 与 Readium Swift Toolkit                                                       |
+| `JerreaderTests/`、`JerreaderUITests/` | iOS 单元测试和界面测试                                                                                     |
+| `androidApp/`                          | Android App：Compose、Room 与 Readium Kotlin Toolkit                                                       |
+| `shared/`                              | Android 用的 Kotlin 共用模块；`shared/parity/` 是两端共用的对拍用例，`shared/dictionaries/` 是内置中日词典 |
+| `scripts/`                             | 构建、测试和打包脚本                                                                                       |
+| `docs/`                                | 架构说明、各版本维护记录、历史交接记录和第三方许可                                                         |
 
 两端版本号通常保持一致：iOS 在 `Jerreader.xcodeproj` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`，Android 在 `androidApp/build.gradle.kts`。1.7.1 是只打了 Android 包的修复版，没有单独发布；2.0.0 起两端重新同号。
 

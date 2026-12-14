@@ -411,7 +411,7 @@ class ReaderRealRubyBookTest {
         withContext(Dispatchers.Main) { activity.closeSelectionMenuForTesting() }
         delay(300.milliseconds)
         val menus = withContext(Dispatchers.Main) { activity.selectionMenusOpenedForTesting() }
-        val traced = ruby.tail?.let { traceAim(activity, it) }
+        val traced = ruby.tail.let { traceAim(activity, it) }
         longPress(point)
         var observed: JSONObject? = null
         for (attempt in 0 until 30) {

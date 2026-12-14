@@ -253,7 +253,7 @@ class ReaderTapTranslationTest {
                         if (stable >= 3) frame = next
                     }
                 }
-                if (stable < 3 || frame == null) {
+                if (stable < 3) {
                     captureReader("android-translation-failure-$name-long-$long-ruby-$ruby")
                     File(instrumentation.targetContext.getExternalFilesDir(null), "learning-ui/translation-failure-frames.txt")
                         .writeText("$name long=$long ruby=$ruby\n" + sampledFrames.joinToString("\n"))
@@ -325,7 +325,7 @@ class ReaderTapTranslationTest {
                     if (stable >= 3) frame = next
                 }
             }
-            if (stable < 3 || frame == null) captureReader("android-translation-failure-$label")
+            if (stable < 3) captureReader("android-translation-failure-$label")
             check(stable >= 3) { "Translation card kept moving: $label; samples=$samples" }
             val card = checkNotNull(frame) { "No stable translation card: $label" }
             assertTrue("Outside the safe area, $label: card=$card safe=$safe",

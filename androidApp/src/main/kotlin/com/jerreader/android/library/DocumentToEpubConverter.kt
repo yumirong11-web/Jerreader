@@ -72,7 +72,7 @@ class DocumentToEpubConverter {
             }
 
             override fun characters(ch: CharArray, start: Int, length: Int) {
-                if (inText) current.append(ch, start, length)
+                if (inText) current.appendRange(ch, start, start + length)
             }
 
             override fun endElement(uri: String?, localName: String?, qName: String?) {

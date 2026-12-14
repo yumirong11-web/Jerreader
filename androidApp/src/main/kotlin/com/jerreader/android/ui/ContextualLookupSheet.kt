@@ -53,7 +53,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -140,7 +140,7 @@ fun ContextualLookupSheet(
     val lookupSession = remember(scope) { TranslationToolSession(scope) }
     val aiSession = remember(scope) { TranslationToolSession(scope) }
     val focus = LocalFocusManager.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val trimmedInitial = remember(input.word) {
         input.word.trim().trim { it in "。！？!?、，,.…「」『』（）()\"'" }
     }
