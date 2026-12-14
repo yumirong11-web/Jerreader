@@ -49,6 +49,9 @@ enum class AIReasoningEffort(val raw: String, val title: String) {
 
 data class AIModelPreset(val id: String, val title: String, val detail: String)
 
+/** Placeholder model replaced by the ranked free list on the first OpenRouter request. */
+const val OPENROUTER_AUTO_MODEL = "openrouter/free-auto"
+
 /**
  * A kind of provider. [legacyName] is the name the provider had before
  * providers kept a list of models; the old settings, keys and translation
@@ -69,6 +72,7 @@ enum class AIProviderKind(
     ZHIPU("zhipu", "智谱 GLM", "智谱 AI", null),
     MINIMAX("minimax", "MiniMax", "稀宇科技", null),
     GEMINI("gemini", "Gemini", "Google", "GEMINI"),
+    OPENROUTER("openRouter", "OpenRouter", "免费模型聚合", null),
     OPENAI_COMPATIBLE("openAICompatible", "自定义 API", "OpenAI 或 Claude 兼容接口", "OPENAI_COMPATIBLE"),
 
     /**
@@ -95,6 +99,7 @@ enum class AIProviderKind(
             ZHIPU -> "https://open.bigmodel.cn/api/paas/v4"
             MINIMAX -> "https://api.minimax.cn/v1"
             GEMINI -> "https://generativelanguage.googleapis.com/v1beta/openai"
+            OPENROUTER -> "https://openrouter.ai/api/v1"
             OPENAI_COMPATIBLE -> ""
             CHATGPT_PLAN -> "https://api.openai.com/v1"
         }
@@ -156,6 +161,13 @@ enum class AIProviderKind(
                 AIModelPreset("gemini-3.8-flash", "Gemini 3.8 Flash", "日常翻译"),
                 AIModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", "轻量翻译")
             )
+            OPENROUTER -> listOf(
+                AIModelPreset(
+                    OPENROUTER_AUTO_MODEL,
+                    "自动选择免费模型",
+                    "按上下文长度优先，额度用完自动换下一个"
+                )
+            )
             // A ChatGPT plan's models come from the signed-in account.
             OPENAI_COMPATIBLE, CHATGPT_PLAN -> emptyList()
         }
@@ -170,6 +182,7 @@ enum class AIProviderKind(
             KIMI -> "默认是国内站的地址。国际站的密钥不通用，要用它请把 API 地址改成 https://api.moonshot.ai/v1。"
             ZHIPU -> "默认是国内站的地址。国际站 Z.AI 的密钥不通用，要用它请把 API 地址改成 https://api.z.ai/api/paas/v4。"
             MINIMAX -> "默认是国内站的地址。国际站请把 API 地址改成 https://api.minimax.io/v1。"
+            OPENROUTER -> "保存 API Key 后会自动获取当前可用的免费文本模型，优先上下文更长的；某个模型额度用完会自动换下一个。"
             ANTHROPIC, OPENAI, DEEPSEEK, GEMINI, OPENAI_COMPATIBLE -> "已填入官方地址，一般不用改。"
             CHATGPT_PLAN -> "不用 API Key，翻译用的是这个 ChatGPT 账号的套餐额度。Plus 的 5 小时额度和 ChatGPT、Codex 等用同一套餐的应用共用；额度用完会暂停，不会改走别的计费。"
         }
@@ -185,6 +198,7 @@ enum class AIProviderKind(
             ZHIPU -> "https://docs.bigmodel.cn"
             MINIMAX -> "https://platform.minimax.cn/docs"
             GEMINI -> "https://ai.google.dev/gemini-api/docs/openai"
+            OPENROUTER -> "https://openrouter.ai/docs"
             OPENAI_COMPATIBLE ->
                 "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create"
             CHATGPT_PLAN -> "https://developers.openai.com/siwc/token-sharing-open-source"
@@ -201,6 +215,7 @@ enum class AIProviderKind(
             ZHIPU -> "https://bigmodel.cn/usercenter/proj-mgmt/apikeys"
             MINIMAX -> "https://platform.minimax.cn/user-center/basic-information/interface-key"
             GEMINI -> "https://aistudio.google.com/apikey"
+            OPENROUTER -> "https://openrouter.ai/keys"
             // 通义千问's console differs by region; the documentation link covers it.
             QWEN, OPENAI_COMPATIBLE, CHATGPT_PLAN -> null
         }
@@ -219,6 +234,7 @@ enum class AIProviderKind(
             ZHIPU -> "GLM-5.3 系列无法关闭思考，自动和“关闭”都用最低档；GLM-5.2 可以关闭。"
             MINIMAX -> "M3.1 Flash 无法关闭思考，自动和“关闭”都用最低档；M3 只能开或关，不分强度。"
             GEMINI -> "自动：翻译时对 Flash 系列用最低档（2.5 Flash 关闭思考）。Gemini 3 等无法完全关闭思考的模型，“关闭”会用最低档。"
+            OPENROUTER -> "自动不发送额外推理参数；免费模型由 OpenRouter 提供，额度用完会自动切换。"
             OPENAI_COMPATIBLE -> "自动不发送任何推理参数；其他档位按所选接口格式发送标准字段。"
             CHATGPT_PLAN -> "自动：翻译时对已知模型降低推理强度，语法解释用模型默认的强度。"
         }
@@ -260,6 +276,7 @@ enum class AIProviderKind(
             KIMI -> "K"
             ZHIPU -> "智"
             MINIMAX -> "M"
+            OPENROUTER -> "O"
             GEMINI, OPENAI_COMPATIBLE -> null
         }
 
@@ -275,6 +292,7 @@ enum class AIProviderKind(
             ZHIPU -> 0x2F54EB
             MINIMAX -> 0xD9365E
             GEMINI -> 0x3B7DED
+            OPENROUTER -> 0x8B5CF6
             OPENAI_COMPATIBLE -> 0x6E7380
             CHATGPT_PLAN -> 0x1A1A1A
         }
@@ -284,7 +302,7 @@ enum class AIProviderKind(
          * The order on the 添加供应商 page: Claude, ChatGPT and DeepSeek first,
          * then the rest, with no domestic/overseas split.
          */
-        val presets = listOf(ANTHROPIC, OPENAI, DEEPSEEK, QWEN, DOUBAO, KIMI, ZHIPU, MINIMAX, GEMINI)
+        val presets = listOf(ANTHROPIC, OPENAI, DEEPSEEK, QWEN, DOUBAO, KIMI, ZHIPU, MINIMAX, GEMINI, OPENROUTER)
 
         /** The provider a fresh install starts with. */
         val defaultProvider = DEEPSEEK

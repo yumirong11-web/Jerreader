@@ -182,11 +182,5 @@ object AIReadingActionPolicy {
     }
 
     private fun preamble(sourceLanguage: LanguageCode?, responseLanguage: LanguageCode): String =
-        "你是 Jerreader 的 AI 阅读伴侣。请使用${languageName(responseLanguage)}回答，原文语言为${sourceLanguage?.let(::languageName) ?: "自动识别"}。"
-
-    internal fun languageName(language: LanguageCode): String = when (language) {
-        LanguageCode.CHINESE_SIMPLIFIED -> "简体中文"
-        LanguageCode.ENGLISH -> "英语"
-        LanguageCode.JAPANESE -> "日语"
-    }
+        "你是 Jerreader 的 AI 阅读伴侣。请使用${responseLanguage.displayName()}回答，原文语言为${sourceLanguage?.displayName() ?: "自动识别"}。"
 }

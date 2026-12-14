@@ -171,7 +171,8 @@ class UrlConnectionTranslationTransport : TranslationHttpTransport {
 class ConfiguredTranslationService(
     private val settings: AndroidTranslationSettingsStore,
     private val onDeviceService: TranslationService = OnDeviceTranslationService(),
-    private val transport: TranslationHttpTransport = UrlConnectionTranslationTransport()
+    private val transport: TranslationHttpTransport = UrlConnectionTranslationTransport(),
+    private val openRouterCatalog: OpenRouterFreeModelCatalog = OpenRouterFreeModelCatalog()
 ) : StreamingTranslationService, StreamingContextExplanationService, AIReadingActionService, PageTranslationService {
     override val identifier: String = "configured-ai"
 
@@ -241,6 +242,13 @@ class ConfiguredTranslationService(
         error: TranslationFailure,
         preferences: TranslationPreferences
     ): TranslationProviderMode? {
+        // OpenRouter rotates through its own free models first; a used-up quota
+        // must reach that layer instead of being sent to another provider.
+        if (settings.aiProviders.value.active.kind == AIProviderKind.OPENROUTER &&
+            MangaPageTranslationPolicy.providerFailureKind(error) == ProviderFailureKind.LIMIT
+        ) {
+            return null
+        }
         if (error is TranslationFailure.EmptyInput ||
             error is TranslationFailure.TextTooLong ||
             error is TranslationFailure.UnsupportedLanguage ||
@@ -652,6 +660,29 @@ class ConfiguredTranslationService(
      * answer took in seconds. Throws the provider's reason when it fails.
      */
     suspend fun testConnection(direct: DirectAIConfiguration): Double {
+        // OpenRouter starts with a placeholder model; the test picks a real free
+        // model first, exactly as the first translation would.
+        val effective = if (direct.kind == AIProviderKind.OPENROUTER && direct.model == OPENROUTER_AUTO_MODEL) {
+            val entry = settings.aiProviders.value.active
+            if (entry.kind == AIProviderKind.OPENROUTER) {
+                val free = openRouterCatalog.fetch(entry.baseURL, direct.apiKey)
+                val models = free.take(12).map { AIModelEntry(it.id, AIAPIStyle.CHAT_COMPLETIONS) }
+                if (models.isEmpty()) {
+                    throw TranslationFailure.ProviderRejected("OpenRouter 当前没有可用的免费文本模型。")
+                }
+                settings.changeProviders { providers ->
+                    providers.updating(entry.id) { current ->
+                        current.copy(models = models, model = models.first().id)
+                    }
+                }
+                val updated = settings.aiProviders.value.active
+                settings.configuration(updated, updated.activeModel, direct.apiKey)
+            } else {
+                direct
+            }
+        } else {
+            direct
+        }
         val preferences = settings.preferences.value.copy(
             providerMode = TranslationProviderMode.DIRECT_API,
             // One try, so the time shown is the time of one request.
@@ -659,19 +690,19 @@ class ConfiguredTranslationService(
         )
         val configuration = TranslationServiceConfiguration(
             preferences = preferences,
-            endpoint = direct.endpoint,
-            model = direct.model,
-            credential = direct.apiKey,
-            direct = direct
+            endpoint = effective.endpoint,
+            model = effective.model,
+            credential = effective.apiKey,
+            direct = effective
         )
         val prompt = preferences.copy(targetLanguage = LanguageCode.CHINESE_SIMPLIFIED)
             .renderedPrompt(LanguageCode.ENGLISH)
-        if (direct.kind.usesAccountSignIn) {
+        if (effective.kind.usesAccountSignIn) {
             val started = System.nanoTime()
-            planText(configuration, direct, prompt, "Hello.", ChatGPTPlanMessageContext.SETTINGS)
+            planText(configuration, effective, prompt, "Hello.", ChatGPTPlanMessageContext.SETTINGS)
             return (System.nanoTime() - started) / 1_000_000_000.0
         }
-        val prepared = directRequest(direct, "Hello.", prompt, quick = true)
+        val prepared = directRequest(effective, "Hello.", prompt, quick = true)
         val started = System.nanoTime()
         performTextRequest(configuration, prepared, isExplanation = false)
         return (System.nanoTime() - started) / 1_000_000_000.0

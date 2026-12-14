@@ -564,7 +564,7 @@ private fun TranslationTool(graph: AppGraph, showsChatGPTPlanIndicator: Boolean 
                             LanguageCode.CHINESE_SIMPLIFIED, if (prepared.sourceLanguage == LanguageCode.JAPANESE) "中日词典 · 离线" else "ECDICT 离线词库")
                     }
                 }
-                graph.cachedTranslationService.translate(
+                graph.openRouterTranslationService.translate(
                     TranslationRequest(
                         text = prepared.text,
                         sourceLanguage = prepared.sourceLanguage,

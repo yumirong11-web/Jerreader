@@ -294,8 +294,8 @@ object MangaPageTranslationProtocol {
         blocks: List<MangaPageTextBlock>,
         context: List<MangaPageContextLine>
     ): MangaPageTranslationRequest {
-        val source = AIReadingActionPolicy.languageName(input.sourceLanguage)
-        val target = AIReadingActionPolicy.languageName(input.targetLanguage)
+        val source = input.sourceLanguage.displayName()
+        val target = input.targetLanguage.displayName()
         val rules = mutableListOf(
             "你是漫画翻译。用户会按阅读顺序给出一页漫画里的文字，每行一条“[编号] 原文”。请把它们从${source}翻译成${target}。",
             "1. 先通读整页再翻译：这些文字来自同一页的对白气泡、旁白和说明框，前后连贯。同一人物的称呼、语气和口癖要前后一致。",

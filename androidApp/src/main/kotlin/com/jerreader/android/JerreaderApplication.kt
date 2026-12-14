@@ -19,6 +19,7 @@ import com.jerreader.android.reader.ReadiumEnvironment
 import com.jerreader.android.translation.AndroidTranslationSettingsStore
 import com.jerreader.android.translation.ConfiguredTranslationService
 import com.jerreader.android.translation.CachedTranslationService
+import com.jerreader.android.translation.OpenRouterFreeModelRotationService
 import com.jerreader.android.translation.TranslationCacheRepository
 import com.jerreader.android.speech.AndroidSpeechService
 import com.jerreader.android.settings.AndroidAppSettingsStore
@@ -98,9 +99,15 @@ class AppGraph(application: Application, val database: JerreaderDatabase = Jerre
         translationCache,
         translationSettings
     )
-    var translationService: TranslationService = cachedTranslationService
+    /** OpenRouter's free-model rotation, over the cached service; other providers pass through. */
+    val openRouterTranslationService = OpenRouterFreeModelRotationService(
+        cachedTranslationService,
+        translationSettings,
+        configuredTranslationService
+    )
+    var translationService: TranslationService = openRouterTranslationService
     /** 整页翻译's service (2.5.0); tests put `MockPageTranslationService` here. */
-    var pageTranslationService: com.jerreader.shared.translation.PageTranslationService = configuredTranslationService
+    var pageTranslationService: com.jerreader.shared.translation.PageTranslationService = openRouterTranslationService
     val lexicalLookupService = ResilientLexicalLookupService(
         DefaultLexicalLookupService(offline = offlineDictionary),
         translationService as com.jerreader.shared.translation.ContextExplanationService

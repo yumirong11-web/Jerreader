@@ -103,6 +103,7 @@ import com.jerreader.android.translation.AIProviderKind
 import com.jerreader.android.translation.AIProviderSettingsError
 import com.jerreader.android.translation.ConfiguredTranslationService
 import com.jerreader.android.translation.DirectAIConfiguration
+import com.jerreader.android.translation.OpenRouterFreeModelCatalog
 import com.jerreader.android.translation.RemoteAIModelCatalogService
 import com.jerreader.android.translation.chatgptplan.ChatGPTPlanError
 import com.jerreader.android.translation.chatgptplan.ChatGPTPlanServiceFailure
@@ -1252,7 +1253,11 @@ internal class AIProviderRequests(
         ): AIProviderRequests = AIProviderRequests(
             check = { service.testConnection(it) },
             models = { baseURL, style, key ->
-                catalog.fetch(AIModelCatalogConfiguration.forProvider(baseURL, style, key)).models.map { it.id }
+                if (isOpenRouter(baseURL)) {
+                    OpenRouterFreeModelCatalog().fetch(baseURL, key).map { it.id }
+                } else {
+                    catalog.fetch(AIModelCatalogConfiguration.forProvider(baseURL, style, key)).models.map { it.id }
+                }
             }
         )
 
@@ -1265,6 +1270,12 @@ internal class AIProviderRequests(
         }
 
         fun seconds(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
+
+        /** The model list of the free provider only ever offers free text models. */
+        private fun isOpenRouter(baseURL: String): Boolean =
+            runCatching {
+                java.net.URI(baseURL.trim()).host?.equals("openrouter.ai", ignoreCase = true) == true
+            }.getOrDefault(false)
 
         private const val FALLBACK = "连接失败，请检查网络、模型和密钥。"
     }
