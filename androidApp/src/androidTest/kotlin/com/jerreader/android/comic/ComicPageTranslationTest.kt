@@ -38,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.5.0 整页翻译 on a device, offline with the mock page service, as iOS
@@ -330,7 +331,7 @@ class ComicPageTranslationTest {
     private suspend fun <T : Any> waitFor(what: String, attempts: Int, read: suspend () -> T?): T {
         repeat(attempts) {
             read()?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Timed out waiting for $what")
     }
@@ -354,7 +355,7 @@ class ComicPageTranslationTest {
         repeat(100) {
             instrumentation.waitForIdleSync()
             findNode(matches)?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Not on screen: $what")
     }
@@ -363,7 +364,7 @@ class ComicPageTranslationTest {
         repeat(100) {
             instrumentation.waitForIdleSync()
             if (findNode(matches) == null) return
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Still on screen: $what")
     }
@@ -373,7 +374,7 @@ class ComicPageTranslationTest {
         var node: AccessibilityNodeInfo? = waitForNode(label) { it.says(label) }
         while (node != null && !node.isClickable) node = node.parent
         check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) { "Could not tap $label" }
-        delay(300)
+        delay(300.milliseconds)
     }
 
     /** Leaves the screen and the accessibility tree behind for the report, then fails. */

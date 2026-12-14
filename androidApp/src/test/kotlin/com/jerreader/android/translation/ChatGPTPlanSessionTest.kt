@@ -24,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The signed-in credential with a fake HTTP client and an in-memory store:
@@ -201,8 +202,8 @@ class ChatGPTPlanSessionTest {
         val session = ChatGPTPlanSession(MemoryPlanStore(credential(expiresAt = clock - 1)), client, now = { clock })
         val first = async { session.accessToken() }
         val second = async { session.accessToken() }
-        withTimeout(5_000) {
-            while (count.get() == 0) delay(10)
+        withTimeout(5_000.milliseconds) {
+            while (count.get() == 0) delay(10.milliseconds)
         }
         gate.complete(Unit)
         assertEquals("access-2", first.await())

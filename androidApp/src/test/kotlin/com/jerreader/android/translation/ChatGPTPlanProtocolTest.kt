@@ -33,6 +33,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.Socket
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Sign in with ChatGPT without a browser or the network: PKCE, the authorize
@@ -610,7 +611,7 @@ class ChatGPTPlanProtocolTest {
             assertTrue(reply.startsWith("HTTP/1.1 302 Found\r\n"))
             assertTrue(reply.contains("\r\nLocation: $link\r\n"))
             assertTrue(reply.endsWith("<p>ok</p>"))
-            assertEquals("/auth/callback?code=c&state=s", withTimeout(5_000) { server.callbackTarget() })
+            assertEquals("/auth/callback?code=c&state=s", withTimeout(5_000.milliseconds) { server.callbackTarget() })
             // The listener closed with the callback.
             assertTrue(runCatching { Socket("127.0.0.1", port).close() }.isFailure)
         } finally {

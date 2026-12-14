@@ -23,6 +23,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The AI 阅读透镜 sheet's requests, offline, as iOS
@@ -114,20 +115,22 @@ class ReaderLensExplanationTest {
     private suspend fun awaitSuccess(
         lens: ReaderLensExplanation,
         mode: AIReadingLensMode
-    ): AIReadingLensSheetState.Success = withTimeout(5_000) {
+    ): AIReadingLensSheetState.Success = withTimeout(5_000.milliseconds) {
         var found: AIReadingLensSheetState.Success? = null
         while (found == null) {
             found = (lens.state.value as? AIReadingLensSheetState.Success)?.takeIf { it.mode == mode }
-            if (found == null) delay(10)
+            if (found == null) delay(10.milliseconds)
         }
         checkNotNull(found)
     }
 
-    private suspend fun awaitFailure(lens: ReaderLensExplanation): AIReadingLensSheetState.Failure = withTimeout(5_000) {
+    private suspend fun awaitFailure(lens: ReaderLensExplanation): AIReadingLensSheetState.Failure = withTimeout(
+        5_000.milliseconds
+    ) {
         var found: AIReadingLensSheetState.Failure? = null
         while (found == null) {
             found = lens.state.value as? AIReadingLensSheetState.Failure
-            if (found == null) delay(10)
+            if (found == null) delay(10.milliseconds)
         }
         checkNotNull(found)
     }

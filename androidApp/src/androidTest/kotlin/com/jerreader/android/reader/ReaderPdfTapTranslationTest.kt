@@ -42,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.0.1's PDF fixes on Android had only been read through, not run:
@@ -188,7 +189,7 @@ class ReaderPdfTapTranslationTest {
         }
         // The card of the last tap can sit over the next sentence.
         withContext(Dispatchers.Main) { activity.dismissTranslationForTesting() }
-        delay(300)
+        delay(300.milliseconds)
         val height = withContext(Dispatchers.Main) { checkNotNull(navigator(activity)).publicationView.height }
         assertTrue("page ${page + 1}'s sentence must be on screen at $point", point.y in 0f..height.toFloat())
         assertTrue(
@@ -235,10 +236,10 @@ class ReaderPdfTapTranslationTest {
         repeat(80) {
             if (withContext(Dispatchers.Main) { currentPage(activity) } == expectedCurrent) {
                 // Rendering and Readium's locator settle a little later.
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 return
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium's current page stayed ${withContext(Dispatchers.Main) { currentPage(activity) }}")
     }
@@ -259,7 +260,7 @@ class ReaderPdfTapTranslationTest {
         var painted: List<RectF> = emptyList()
         var expected: RectF? = null
         for (attempt in 0 until 30) {
-            delay(100)
+            delay(100.milliseconds)
             painted = withContext(Dispatchers.Main) { activity.pdfSelectionRectsForTesting }
             expected = withContext(Dispatchers.Main) { expectedSelection(activity) }
             val target = expected
@@ -314,7 +315,7 @@ class ReaderPdfTapTranslationTest {
             }
             val target = expected
             if (target != null && painted.size == 1 && painted[0].near(target)) break
-            delay(100)
+            delay(100.milliseconds)
         }
         notes.append("$name: highlight painted $painted, its text is at $expected\n")
         val target = checkNotNull(expected) { "$name: page two is not laid out" }
@@ -339,7 +340,7 @@ class ReaderPdfTapTranslationTest {
         try {
             for ((name, appearance, dark) in cases) {
                 withContext(Dispatchers.Main) { activity.applyAppearance(appearance) }
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                 val (lightBars, lightNavigation) = withContext(Dispatchers.Main) {
                     val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
@@ -371,9 +372,9 @@ class ReaderPdfTapTranslationTest {
         }
         for (attempt in 0 until 80) {
             if (withContext(Dispatchers.Main) { currentPage(activity) } == 3) break
-            delay(100)
+            delay(100.milliseconds)
         }
-        delay(SETTLE_MILLIS)
+        delay(SETTLE_MILLIS.milliseconds)
         withContext(Dispatchers.Main) {
             val rect = pageRect(activity, 3)
             val point = PointF(rect.left + SENTENCE_X * rect.width(), rect.top + TOP_SENTENCE_Y * rect.height())

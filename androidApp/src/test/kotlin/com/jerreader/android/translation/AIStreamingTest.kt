@@ -25,6 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The 2.1.0 streaming layer, offline: each format's events, thinking left
@@ -399,7 +400,7 @@ class AIStreamingTest {
         // Ten pieces 60 ms apart outlast a 150 ms idle limit.
         val result = withStreamTimeouts(idleMillis = 150, totalMillis = 5_000) { touch ->
             repeat(10) {
-                delay(60)
+                delay(60.milliseconds.milliseconds)
                 touch()
             }
             "done"
@@ -411,7 +412,7 @@ class AIStreamingTest {
         val failure = runCatching {
             withStreamTimeouts(idleMillis = 150, totalMillis = 400) { touch ->
                 while (true) {
-                    delay(40)
+                    delay(40.milliseconds.milliseconds)
                     touch()
                 }
             }
@@ -444,7 +445,7 @@ class AIStreamingTest {
             repeat(40) {
                 text.append('字')
                 emit(text.toString())
-                delay(5)
+                delay(5.milliseconds.milliseconds)
             }
             text.toString()
         }
@@ -455,7 +456,7 @@ class AIStreamingTest {
             assertTrue(next.second.startsWith(previous.second))
         }
         assertEquals(40, result.length)
-        delay(250)
+        delay(250.milliseconds.milliseconds)
         assertEquals("a partial arrived after the result", snapshot.size, shown.size)
     }
 
@@ -465,11 +466,11 @@ class AIStreamingTest {
         streamWithPartials(onPartial = { shown += it }, intervalMillis = 10) { emit ->
             late = emit
             emit("一")
-            delay(50)
+            delay(50.milliseconds.milliseconds)
         }
         late?.invoke("二")
         yield()
-        delay(50)
+        delay(50.milliseconds.milliseconds)
         assertEquals(listOf("一"), shown.toList())
     }
 
@@ -477,7 +478,7 @@ class AIStreamingTest {
         val count = AtomicInteger()
         val result = streamAnswer(idleMillis = 150, onPartial = { count.incrementAndGet() }, totalMillis = 5_000, intervalMillis = 10) { emit ->
             repeat(6) { index ->
-                delay(80)
+                delay(80.milliseconds.milliseconds)
                 emit("x".repeat(index + 1))
             }
             "xxxxxx"

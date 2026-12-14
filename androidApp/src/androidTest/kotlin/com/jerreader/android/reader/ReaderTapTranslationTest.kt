@@ -28,6 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
+import kotlin.time.Duration.Companion.milliseconds
 
 class ReaderTapTranslationTest {
     @Test
@@ -243,7 +244,7 @@ class ReaderTapTranslationTest {
                 var stable = 0
                 val sampledFrames = mutableListOf<String>()
                 repeat(30) {
-                    kotlinx.coroutines.delay(150)
+                    kotlinx.coroutines.delay(150.milliseconds)
                     val next = withContext(Dispatchers.Main) { activity.translationCardFrameForTesting?.let { android.graphics.RectF(it) } }
                     sampledFrames += next?.toString() ?: "not-measured"
                     if (next != null && next.width() > 0 && next.height() > 0) {
@@ -315,7 +316,7 @@ class ReaderTapTranslationTest {
             var stable = 0
             val samples = mutableListOf<String>()
             repeat(20) {
-                kotlinx.coroutines.delay(150)
+                kotlinx.coroutines.delay(150.milliseconds)
                 val next = withContext(Dispatchers.Main) { activity.translationCardFrameForTesting?.let { android.graphics.RectF(it) } }
                 samples += next?.toString() ?: "not-measured"
                 if (next != null && next.width() > 0 && next.height() > 0) {
@@ -412,7 +413,7 @@ class ReaderTapTranslationTest {
             repeat(50) {
                 instrumentation.waitForIdleSync()
                 find(label, action)?.let { return it }
-                kotlinx.coroutines.delay(100)
+                kotlinx.coroutines.delay(100.milliseconds)
             }
             val nodes = mutableListOf<String>()
             fun collect(node: android.view.accessibility.AccessibilityNodeInfo?) {
@@ -430,7 +431,7 @@ class ReaderTapTranslationTest {
             var node: android.view.accessibility.AccessibilityNodeInfo? = waitFor(label, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
             while (node != null && !node.isClickable) node = node.parent
             check(node?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) == true)
-            kotlinx.coroutines.delay(300)
+            kotlinx.coroutines.delay(300.milliseconds)
         }
         fun back() {
             val time = SystemClock.uptimeMillis()
@@ -442,7 +443,7 @@ class ReaderTapTranslationTest {
             repeat(50) {
                 instrumentation.waitForIdleSync()
                 if (find(label) == null) return
-                kotlinx.coroutines.delay(100)
+                kotlinx.coroutines.delay(100.milliseconds)
             }
             captureReader("android-reader-controls-failure")
             error("Reader setting should be gone: $label")
@@ -450,7 +451,7 @@ class ReaderTapTranslationTest {
         suspend fun eventually(what: String, condition: () -> Boolean) {
             repeat(50) {
                 if (withContext(Dispatchers.Main) { condition() }) return
-                kotlinx.coroutines.delay(100)
+                kotlinx.coroutines.delay(100.milliseconds)
             }
             captureReader("android-reader-layout-failure")
             error("Reader layout never reached: $what")
@@ -514,7 +515,7 @@ class ReaderTapTranslationTest {
             back()
             var matched = false
             repeat(40) {
-                kotlinx.coroutines.delay(100)
+                kotlinx.coroutines.delay(100.milliseconds)
                 val visible = withContext(Dispatchers.Main) {
                     androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)
                         ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars())
@@ -553,7 +554,7 @@ class ReaderTapTranslationTest {
             // Checked before the capture: on a loaded host the emulator draws in
             // software and a capture can take over two seconds, which once ran
             // the 2 s wait past the 4 s countdown.
-            kotlinx.coroutines.delay(2_000)
+            kotlinx.coroutines.delay(2_000.milliseconds)
             assertTrue("The bars hid before the countdown", withContext(Dispatchers.Main) { activity.isChromeVisible })
             captureReader("android-reader-immersive-revealed")
             eventually("the bars hidden after four seconds") { !activity.isChromeVisible }

@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.time.Duration.Companion.milliseconds
 
 // Jerreader 2.0「纸墨」design system. The values come from
 // docs/DESIGN_2.0.md, and iOS keeps the same ones in
@@ -214,7 +215,7 @@ fun Modifier.jerreaderReveal(order: Int = 0, rise: Dp = 12.dp): Modifier = this.
     val reduceMotion = LocalJerreaderReduceMotion.current
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(JerreaderMotion.revealDelayMillis(order))
+        kotlinx.coroutines.delay(JerreaderMotion.revealDelayMillis(order).milliseconds)
         progress.animateTo(1f, if (reduceMotion) JerreaderMotion.reduced() else JerreaderMotion.reveal())
     }
     Modifier.graphicsLayer {

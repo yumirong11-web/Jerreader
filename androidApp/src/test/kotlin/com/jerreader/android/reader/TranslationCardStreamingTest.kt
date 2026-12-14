@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The tap translation card's streamed translation (2.1.0): partial text in
@@ -36,7 +37,7 @@ class TranslationCardStreamingTest {
             unavailableMessage = UNAVAILABLE,
             dispatcher = Dispatchers.Default
         )
-        delay(150)
+        delay(150.milliseconds)
         val states = published.toList()
         assertTrue("got $final", final is TranslationCardState.Success && !final.isStreaming)
         assertEquals("她回家了。", (final as TranslationCardState.Success).result.translatedText)
@@ -77,7 +78,7 @@ class TranslationCardStreamingTest {
         current.set(false)
         val shownWhenClosed = published.size
         val final = running.await()
-        delay(150)
+        delay(150.milliseconds)
         assertEquals(shownWhenClosed, published.size)
         assertTrue(published.all { it is TranslationCardState.Success && it.isStreaming })
         // The request still ends as it would have: only the card ignores it.
@@ -118,7 +119,7 @@ class TranslationCardStreamingTest {
             dispatcher = Dispatchers.Default
         )
         old.await()
-        delay(200)
+        delay(200.milliseconds)
         val afterSwitch = card.toList().drop(switchedAt)
         assertTrue("the new card showed nothing", afterSwitch.isNotEmpty())
         assertTrue("an old piece reached the new card: $afterSwitch", afterSwitch.all { it.sourceText == "The new sentence." })
@@ -195,10 +196,10 @@ class TranslationCardStreamingTest {
 
         override suspend fun translateStreaming(request: TranslationRequest, onPartial: (String) -> Unit): TranslationResult {
             pieces.forEach { piece ->
-                delay(gapMillis)
+                delay(gapMillis.milliseconds)
                 onPartial(piece)
             }
-            delay(gapMillis)
+            delay(gapMillis.milliseconds)
             failure?.let { throw it }
             return TranslationResult(final, LanguageCode.ENGLISH, request.targetLanguage, identifier)
         }

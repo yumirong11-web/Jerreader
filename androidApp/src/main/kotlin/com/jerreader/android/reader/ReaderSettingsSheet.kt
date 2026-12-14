@@ -154,6 +154,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The pages of the sheet, pushed like the iOS `NavigationStack` inside it. */
 private enum class ReaderSettingsPage { ROOT, TRANSLATION, AI_MODELS, OFFLINE }
@@ -1024,11 +1025,11 @@ private fun ReaderStepperKey(
                     repeating.value = false
                     hold?.cancel()
                     hold = launch {
-                        delay(STEPPER_REPEAT_DELAY_MILLIS)
+                        delay(STEPPER_REPEAT_DELAY_MILLIS.milliseconds)
                         while (currentEnabled) {
                             repeating.value = true
                             currentOnStep()
-                            delay(STEPPER_REPEAT_INTERVAL_MILLIS)
+                            delay(STEPPER_REPEAT_INTERVAL_MILLIS.milliseconds)
                         }
                     }
                 }

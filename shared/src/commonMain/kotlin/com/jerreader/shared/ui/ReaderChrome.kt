@@ -96,6 +96,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 // The 2.0 reader bars, as iOS ReaderChromeViews.swift and the bars of
 // EPUBReaderView. The sizes are iOS ReaderChromeMetrics.
@@ -330,7 +331,7 @@ fun ReaderBottomChrome(
     LaunchedEffect(progress) { pendingSeek = null }
     LaunchedEffect(pendingSeek) {
         if (pendingSeek != null) {
-            delay(1_200)
+            delay(1_200.milliseconds)
             pendingSeek = null
         }
     }

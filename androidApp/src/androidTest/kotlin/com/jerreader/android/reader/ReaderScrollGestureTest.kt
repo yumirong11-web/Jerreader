@@ -30,6 +30,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * GitHub issue #2: while a book scrolled, any sideways finger movement jumped
@@ -72,11 +73,11 @@ class ReaderScrollGestureTest {
                 setScroll(activity, false)
                 assertFalse(withContext(Dispatchers.Main) { activity.scrollModeBlocksPageTurns() })
                 val firstPage = awaitPage(activity, "The chapter was not laid out in pages") { it.paged }
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 awaitGesture(activity, "A swipe did not turn the page in paged mode", { swipeLeft() }) {
                     it.paged && abs(it.x - firstPage.x) > it.width * .5
                 }
-                delay(600)
+                delay(600.milliseconds)
                 awaitGesture(activity, "A swipe back did not turn the page in paged mode", { swipeRight() }) {
                     it.paged && abs(it.x - firstPage.x) < 1
                 }
@@ -86,7 +87,7 @@ class ReaderScrollGestureTest {
                 setScroll(activity, true)
                 assertTrue(withContext(Dispatchers.Main) { activity.scrollModeBlocksPageTurns() })
                 val top = awaitPage(activity, "The chapter was not laid out for scrolling") { it.scrolling }
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 awaitGesture(
                     activity,
                     "A swipe up did not scroll the chapter",
@@ -94,7 +95,7 @@ class ReaderScrollGestureTest {
                 ) {
                     it.scrolling && it.y > top.y + SCROLLED_AWAY
                 }
-                delay(1_000)
+                delay(1_000.milliseconds)
 
                 // The same swipes as before, and scroll flicks that drift
                 // sideways, stay in the chapter and keep the place in it.
@@ -108,14 +109,14 @@ class ReaderScrollGestureTest {
                 )
                 for ((name, gesture) in gestures) {
                     gesture()
-                    delay(1_200)
+                    delay(1_200.milliseconds)
                     if (clearSelection(activity)) {
                         // The stall described at awaitGesture: the gesture
                         // selected a word, so it never tested the chapter.
                         Log.w(TAG, "$name selected text instead; clearing it and making it once more")
-                        delay(SETTLE_MILLIS)
+                        delay(SETTLE_MILLIS.milliseconds)
                         gesture()
-                        delay(1_200)
+                        delay(1_200.milliseconds)
                     }
                     val href = chapter(activity)
                     assertTrue("$name left the chapter while scrolling: $href", href.contains("chapter-one"))
@@ -128,13 +129,13 @@ class ReaderScrollGestureTest {
                 // as they did before the swipe was switched off.
                 withContext(Dispatchers.Main) { activity.turnPageForTesting(forward = true) }
                 awaitChapter(activity, "chapter-two", "下一页 did not reach the next chapter while scrolling")
-                delay(800)
+                delay(800.milliseconds)
                 withContext(Dispatchers.Main) { activity.turnPageForTesting(forward = false) }
                 awaitChapter(activity, "chapter-one", "上一页 did not reach the previous chapter while scrolling")
 
                 // Vertical text always scrolls, sideways, and its edge swipe is
                 // the only gesture between chapters, so it keeps Readium's turns.
-                delay(800)
+                delay(800.milliseconds)
                 setOrientation(activity, ReaderTextOrientation.VERTICAL)
                 assertFalse(
                     "Vertical text lost its chapter swipe",
@@ -207,7 +208,7 @@ class ReaderScrollGestureTest {
         repeat(100) {
             href = chapter(activity)
             if (href.contains(name)) return
-            delay(100)
+            delay(100.milliseconds)
         }
         error("$failure: expected $name, the reader is at $href")
     }
@@ -224,7 +225,7 @@ class ReaderScrollGestureTest {
 
     /** Readium runs the script only once the chapter on screen has loaded. */
     private suspend fun page(activity: ReaderActivity): Page? {
-        val raw = withTimeoutOrNull(3_000) {
+        val raw = withTimeoutOrNull(3_000.milliseconds) {
             withContext(Dispatchers.Main) { navigator(activity)?.evaluateJavascript(PAGE_SCRIPT) }
         } ?: return null
         if (raw == "null") return null
@@ -273,18 +274,18 @@ class ReaderScrollGestureTest {
             if (current != null && chapter(activity).contains("chapter-one") && expected(current)) return current
             if (clearSelection(activity)) {
                 Log.w(TAG, "$failure: the gesture selected text instead; clearing it and making it once more")
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 gesture()
                 return awaitPage(activity, failure, expected)
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         return awaitPage(activity, failure, expected)
     }
 
     /** Clears a text selection on the page; true when there was one. */
     private suspend fun clearSelection(activity: ReaderActivity): Boolean {
-        val raw = withTimeoutOrNull(3_000) {
+        val raw = withTimeoutOrNull(3_000.milliseconds) {
             withContext(Dispatchers.Main) { navigator(activity)?.evaluateJavascript(CLEAR_SELECTION_SCRIPT) }
         }
         return raw == "true"
@@ -299,7 +300,7 @@ class ReaderScrollGestureTest {
                 report = current.report
                 if (chapter(activity).contains("chapter-one") && expected(current)) return current
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("$failure: page=$report, the reader is at ${chapter(activity)}")
     }
@@ -311,7 +312,7 @@ class ReaderScrollGestureTest {
         repeat(100) {
             val applied = withContext(Dispatchers.Main) { navigator(activity)?.settings?.value?.scroll }
             if (applied == scroll) return
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not apply scroll=$scroll")
     }
@@ -325,7 +326,7 @@ class ReaderScrollGestureTest {
         repeat(100) {
             val applied = withContext(Dispatchers.Main) { navigator(activity)?.settings?.value }
             if (applied != null && applied.verticalText == vertical && applied.scroll) return
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay the book out with orientation=$orientation")
     }

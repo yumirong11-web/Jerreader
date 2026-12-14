@@ -332,7 +332,7 @@ private fun PlanSection(modifier: Modifier = Modifier) {
         )
         GuideItem(
             "Claude 套餐额度",
-            "Claude 的 Max、Ultra 订阅每月附带 API 额度：Max 每月 \$100、Ultra 每月 \$200，每个账单周期刷新，不累积。先在 claude.ai 的“设置 › 账单 › API 额度”领取并关联一个 Console 组织，再到 Claude 控制台新建 API Key，回到“套餐”页点“添加 Claude 并填入 API Key”。额度挂在 Console 组织上，用法和普通 API Key 一样；费用先从额度里扣，扣完后是否继续按量付费，看 Console 里的设置。这份额度只用于 API，不能给 Claude Code 用。",
+            $$"Claude 的 Max、Ultra 订阅每月附带 API 额度：Max 每月 $100、Ultra 每月 $200，每个账单周期刷新，不累积。先在 claude.ai 的“设置 › 账单 › API 额度”领取并关联一个 Console 组织，再到 Claude 控制台新建 API Key，回到“套餐”页点“添加 Claude 并填入 API Key”。额度挂在 Console 组织上，用法和普通 API Key 一样；费用先从额度里扣，扣完后是否继续按量付费，看 Console 里的设置。这份额度只用于 API，不能给 Claude Code 用。",
             JerreaderIcon.STAR_OUTLINE, GuideTint.reading
         )
         GuideItem(

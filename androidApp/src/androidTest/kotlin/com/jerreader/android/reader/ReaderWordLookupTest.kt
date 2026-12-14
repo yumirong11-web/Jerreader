@@ -43,6 +43,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 class ReaderWordLookupTest {
     @Test
@@ -284,7 +285,7 @@ class ReaderWordLookupTest {
             ActivityScenario.launch<ReaderActivity>(intent).use { scenario ->
                 val activity = waitForActivityAndNavigator(scenario)
                 elementCenter(activity, "english-sentence")
-                delay(300)
+                delay(300.milliseconds)
                 for ((word, timing) in listOf("home" to "after", "book" to "racing", "night" to "streaming")) {
                     val entry = withContext(Dispatchers.IO) {
                         graph.lexicalLookupService.lookup(
@@ -332,7 +333,7 @@ class ReaderWordLookupTest {
                         waitFor { graph.learningRecords.lookupRecord(key)?.isFavorite == true }
                     )
                     // Time for a second count, if there were one, to land.
-                    delay(800)
+                    delay(800.milliseconds)
                     assertEquals(
                         "$word ($timing) lookups",
                         before + 1,
@@ -566,7 +567,7 @@ class ReaderWordLookupTest {
                     )
                 } == "true"
             }
-            delay(300)
+            delay(300.milliseconds)
             result = selected to outcome
             if (outcome == "late" && attempt == 0) continue
             assertTrue("$label: WebView's selection menu did not open (aim: $outcome)", opened)
@@ -651,10 +652,10 @@ class ReaderWordLookupTest {
                     )
             } == "true"
             if (applied != null && applied.verticalText == forced && ready) {
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 return applied.verticalText
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay the book out with orientation=$orientation")
     }
@@ -663,7 +664,7 @@ class ReaderWordLookupTest {
         val deadline = SystemClock.uptimeMillis() + timeoutMillis
         while (SystemClock.uptimeMillis() < deadline) {
             if (condition()) return true
-            delay(50)
+            delay(50.milliseconds)
         }
         return condition()
     }

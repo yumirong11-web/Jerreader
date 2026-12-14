@@ -1,6 +1,7 @@
 package com.jerreader.shared.translation
 
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The offline 整页翻译 of tests and of mock mode (2.5.0), the same as iOS
@@ -51,7 +52,7 @@ class MockPageTranslationService(
                 val size = maxOf(1, (text.length + STREAM_PIECES - 1) / STREAM_PIECES)
                 var end = 0
                 while (end < text.length) {
-                    delay(pieceDelayMillis)
+                    delay(pieceDelayMillis.milliseconds)
                     end = minOf(text.length, end + size)
                     onText(text.substring(0, end))
                 }

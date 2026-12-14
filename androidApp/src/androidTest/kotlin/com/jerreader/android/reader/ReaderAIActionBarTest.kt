@@ -41,6 +41,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The translation card's 2.5.0 menu on a device, offline with the mock
@@ -354,7 +355,7 @@ class ReaderAIActionBarTest {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
         check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)) { "Could not type into the field" }
-        delay(300)
+        delay(300.milliseconds)
     }
 
     /**
@@ -460,7 +461,7 @@ class ReaderAIActionBarTest {
         var previous: RectF? = null
         for (attempt in 0 until 30) {
             instrumentation.waitForIdleSync()
-            delay(200)
+            delay(200.milliseconds)
             val frames = withContext(Dispatchers.Main) {
                 val card = activity.translationCardFrameForTesting?.let { RectF(it) }
                 val safe = activity.translationSafeAreaForTesting?.let { RectF(it) }
@@ -485,10 +486,10 @@ class ReaderAIActionBarTest {
             }
             if (ready) {
                 // A freshly laid out chapter gets a moment before it is measured.
-                delay(600)
+                delay(600.milliseconds)
                 return
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay the book out as $appearance")
     }
@@ -526,7 +527,7 @@ class ReaderAIActionBarTest {
         repeat(80) {
             instrumentation.waitForIdleSync()
             findNode(matches)?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Not on screen: $what")
     }
@@ -535,7 +536,7 @@ class ReaderAIActionBarTest {
         repeat(80) {
             instrumentation.waitForIdleSync()
             if (findNode(matches) == null) return
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Still on screen: $what")
     }
@@ -547,7 +548,7 @@ class ReaderAIActionBarTest {
         }
         while (node != null && !node.isClickable) node = node.parent
         check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) { "Could not tap ${labels.toList()}" }
-        delay(300)
+        delay(300.milliseconds)
     }
 
     /** Taps the control named [label] through accessibility. */
@@ -555,13 +556,13 @@ class ReaderAIActionBarTest {
         var node: AccessibilityNodeInfo? = waitForNode(label) { it.says(label) }
         while (node != null && !node.isClickable) node = node.parent
         check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) { "Could not tap $label" }
-        delay(300)
+        delay(300.milliseconds)
     }
 
     private suspend fun <T : Any> waitForState(what: String, read: suspend () -> T?): T {
         repeat(100) {
             read()?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         fail("Timed out waiting for $what")
     }

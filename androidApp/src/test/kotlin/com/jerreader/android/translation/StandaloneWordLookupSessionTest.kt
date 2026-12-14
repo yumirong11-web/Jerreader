@@ -16,6 +16,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import org.junit.Assert.*
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class StandaloneWordLookupSessionTest {
     private val input = StandaloneTranslationInput("apple", LanguageCode.ENGLISH,
@@ -38,7 +39,7 @@ class StandaloneWordLookupSessionTest {
             val finished = CompletableDeferred<Unit>()
             var shown: WordExplanation? = null
             session.start(input, entry, { shown = it }, { fail(it) }, { finished.complete(Unit) })
-            withTimeout(2_000) { finished.await() }
+            withTimeout(2_000.milliseconds) { finished.await() }
             assertEquals(0, lookupCount)
             assertEquals(entry, shown)
             assertEquals(entry, saved)
@@ -54,7 +55,7 @@ class StandaloneWordLookupSessionTest {
                 entry.copy(language = LanguageCode.JAPANESE), entry.copy(definitions = listOf(" ")))) {
                 val finished = CompletableDeferred<Unit>()
                 session.start(input, stale, { assertEquals(entry, it) }, { fail(it) }, { finished.complete(Unit) })
-                withTimeout(2_000) { finished.await() }
+                withTimeout(2_000.milliseconds) { finished.await() }
             }
             assertEquals(3, calls)
         } finally { parent.cancel() }
@@ -74,7 +75,7 @@ class StandaloneWordLookupSessionTest {
             repeat(2) {
                 val finished = CompletableDeferred<Unit>()
                 session.start(input, shown, { shown = it }, { issues += it }, { finished.complete(Unit) })
-                withTimeout(2_000) { finished.await() }
+                withTimeout(2_000.milliseconds) { finished.await() }
             }
             assertEquals(entry, shown)
             assertEquals(1, calls)
@@ -96,10 +97,10 @@ class StandaloneWordLookupSessionTest {
             }, { saved += it }, timeoutMillis = 10)
             val expired = CompletableDeferred<Unit>()
             session.start(input, null, { shown += it }, {}, { expired.complete(Unit) })
-            withTimeout(2_000) { expired.await() }
+            withTimeout(2_000.milliseconds) { expired.await() }
             val retried = CompletableDeferred<Unit>()
             session.start(input, null, { shown += it }, { fail(it) }, { retried.complete(Unit) })
-            withTimeout(2_000) { retried.await() }
+            withTimeout(2_000.milliseconds) { retried.await() }
             response.complete(entry.copy(definitions = listOf("stale")))
             parent.coroutineContext[Job]!!.children.toList().flatMap { it.children.toList() }.forEach { it.join() }
             assertEquals(listOf(entry), shown)

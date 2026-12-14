@@ -22,6 +22,7 @@ import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.epub.EpubPreferencesSerializer
 import org.readium.r2.navigator.preferences.Theme
+import kotlin.time.Duration.Companion.milliseconds
 
 class ReaderMilestoneTwoTest {
     @Test
@@ -144,7 +145,7 @@ class ReaderMilestoneTwoTest {
             ) {
                 return saved
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Reader state was not persisted within 10 seconds")
     }

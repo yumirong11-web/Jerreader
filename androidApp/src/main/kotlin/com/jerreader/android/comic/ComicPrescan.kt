@@ -7,6 +7,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 预扫 (2.2.2 §6.4): the background work on the page on screen. The page's
@@ -179,7 +180,7 @@ internal class ComicPrescan(
         val round = ++generation
         this.page = page
         job = scope.launch {
-            if (delayMillis > 0) delay(delayMillis)
+            if (delayMillis > 0) delay(delayMillis.milliseconds)
             val prepared = try {
                 worker.prepareGeometry(page)
             } catch (cancelled: CancellationException) {

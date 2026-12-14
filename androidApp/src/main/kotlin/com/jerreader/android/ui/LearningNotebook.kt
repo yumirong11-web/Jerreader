@@ -88,6 +88,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class NotebookSegment(val title: String, val tag: String) {
     WORDS("词语", "notebook-segment-words"),
@@ -1013,7 +1014,7 @@ private fun rememberNotebookNow(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(60_000)
+            delay(60_000.milliseconds)
             now = System.currentTimeMillis()
         }
     }

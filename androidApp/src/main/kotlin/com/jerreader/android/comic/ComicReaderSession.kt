@@ -56,6 +56,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.readium.r2.navigator.epub.EpubPreferences
+import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface ComicLoadState {
     data object Loading : ComicLoadState
@@ -667,9 +668,9 @@ class ComicReaderSession(
         flashJob = scope.launch {
             // The outline is drawn over the picture: wait until the page has one.
             runCatching { bitmap(page) }
-            delay(FLASH_REGION_SETTLE_MILLIS)
+            delay(FLASH_REGION_SETTLE_MILLIS.milliseconds)
             flash = page to region
-            delay(FLASH_REGION_MILLIS)
+            delay(FLASH_REGION_MILLIS.milliseconds)
             if (flash?.second == region) flash = null
         }
     }
@@ -914,7 +915,7 @@ class ComicReaderSession(
         val trace = ComicTapTrace(request.serial, page, kind, touchedAtNanos, prescanOn = prescans)
         readJob = scope.launch {
             val activity = launch {
-                delay(READING_INDICATOR_DELAY_MILLIS)
+                delay(READING_INDICATOR_DELAY_MILLIS.milliseconds)
                 if (isLive(request)) readingIndicator = request.serial
             }
             var ending = "cancelled"
@@ -1390,7 +1391,7 @@ class ComicReaderSession(
                 flashJob?.cancel()
                 flash = page to outcome.bounds
                 flashJob = scope.launch {
-                    delay(900)
+                    delay(900.milliseconds)
                     if (flash?.second == outcome.bounds) flash = null
                 }
                 showNotice(
@@ -1423,7 +1424,7 @@ class ComicReaderSession(
         noticeTypingTarget = null
         if (forMillis != null) {
             noticeJob = scope.launch {
-                delay(forMillis)
+                delay(forMillis.milliseconds)
                 if (notice == message) {
                     notice = null
                     noticeTypingTarget = null
@@ -1699,7 +1700,7 @@ class ComicReaderSession(
         isRetryCoolingDown = true
         retryCooldownJob?.cancel()
         retryCooldownJob = scope.launch {
-            delay(RETRY_COOLDOWN_MILLIS)
+            delay(RETRY_COOLDOWN_MILLIS.milliseconds)
             isRetryCoolingDown = false
         }
         aiActions.reset()
@@ -2053,7 +2054,7 @@ class ComicReaderSession(
         val shown = ReaderToast(text, (toast?.id ?: 0L) + 1)
         toast = shown
         toastJob = scope.launch {
-            delay(forMillis)
+            delay(forMillis.milliseconds)
             if (toast == shown) toast = null
         }
     }
@@ -2520,7 +2521,7 @@ class ComicReaderSession(
             null -> 2_500L
         }
         stateNoticeJob = scope.launch {
-            delay(millis)
+            delay(millis.milliseconds)
             if (stateNotice?.serial == serial) stateNotice = null
         }
     }
@@ -2623,7 +2624,7 @@ class ComicReaderSession(
             }
         } else {
             saveJob = scope.launch {
-                delay(700)
+                delay(700.milliseconds)
                 runCatching {
                     graph.repository.updateReadingProgress(bookId, locator, System.currentTimeMillis(), progress)
                 }

@@ -2,6 +2,7 @@ package com.jerreader.shared.translation
 
 import com.jerreader.shared.domain.LanguageCode
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The offline service of tests and of mock mode. Its streamed answers
@@ -79,12 +80,12 @@ class MockTranslationService :
     /** Pieces of [text] that only grow and never split a character in two. */
     private suspend fun stream(text: String, onPartial: (String) -> Unit) {
         for (piece in 1 until STREAM_PIECES) {
-            delay(STREAM_INTERVAL_MILLIS)
+            delay(STREAM_INTERVAL_MILLIS.milliseconds)
             var end = text.length * piece / STREAM_PIECES
             if (end in 1 until text.length && text[end - 1].isHighSurrogate()) end -= 1
             if (end > 0) onPartial(text.substring(0, end))
         }
-        delay(STREAM_INTERVAL_MILLIS)
+        delay(STREAM_INTERVAL_MILLIS.milliseconds)
     }
 
     private fun answerSource(context: String?, source: String) = AIAnswerSource(

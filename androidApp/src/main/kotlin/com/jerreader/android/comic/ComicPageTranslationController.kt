@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 整页翻译这一页？ for [page]; [message] gains the plan once the page has been
@@ -841,14 +842,14 @@ internal class ComicPageTranslationController(
         lastActivity: AtomicLong,
         work: suspend () -> MangaPageTranslationResult
     ): MangaPageTranslationResult {
-        val result = withTimeoutOrNull(PAGE_TIMEOUT_MILLIS) {
+        val result = withTimeoutOrNull(PAGE_TIMEOUT_MILLIS.milliseconds) {
             coroutineScope {
                 val watchdog = launch {
                     while (true) {
                         val quietMillis = (System.nanoTime() - lastActivity.get()) / 1_000_000
                         val left = idleMillis - quietMillis
                         if (left <= 0) throw ComicPageTranslationTimeout()
-                        delay(left)
+                        delay(left.milliseconds)
                     }
                 }
                 try {

@@ -65,6 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * iOS `ReadingGrowthView`: the switch card, then — fading in and out with the
@@ -188,7 +189,7 @@ private fun GrowthReport(report: ReadingGrowthSnapshot, modifier: Modifier = Mod
     val palette = jerreaderPalette
     var counted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(50)
+        delay(50.milliseconds)
         counted = true
     }
     // Zero until the numbers have rolled in; the real figures after.
@@ -327,7 +328,7 @@ private fun GrowthBar(fraction: Double, order: Int, modifier: Modifier = Modifie
     LaunchedEffect(target) {
         if (!appeared[0]) {
             appeared[0] = true
-            delay(minOf(order * 30L, 300L))
+            delay(minOf(order * 30L, 300L).milliseconds)
         }
         shown.animateTo(target, JerreaderLearningMotion.stateChange())
     }

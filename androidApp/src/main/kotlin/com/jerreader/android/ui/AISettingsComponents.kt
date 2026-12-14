@@ -341,11 +341,11 @@ internal class AISectionScope {
 /** An inset-grouped `Section`: an optional title, rows on a card, an optional footer. */
 @Composable
 internal fun AISection(
+    modifier: Modifier = Modifier,
     title: String? = null,
     footer: String? = null,
     warnFooter: Boolean = false,
     leading: Boolean = false,
-    modifier: Modifier = Modifier,
     build: AISectionScope.() -> Unit
 ) {
     val rows = AISectionScope().apply(build).rows

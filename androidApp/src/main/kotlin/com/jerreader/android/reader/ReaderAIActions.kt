@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The AI chips of the reader's translation card (2.1.0 §4–§5): 结构 is the
@@ -452,7 +453,7 @@ internal class ReaderLensExplanation(
         current.value = AIReadingLensSheetState.Loading(id, mode, asked.text)
         fun isWaiting() = (current.value as? AIReadingLensSheetState.Loading)?.id == id
         watchdog = scope.launch {
-            delay(timeoutMillis)
+            delay(timeoutMillis.milliseconds)
             if (!isWaiting()) return@launch
             running?.cancel()
             running = null

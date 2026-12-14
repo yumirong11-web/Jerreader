@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /** All work attached to the currently displayed input/result shares a lifetime. */
 internal class TranslationToolSession(parent: CoroutineScope) {
@@ -32,7 +33,7 @@ internal class TranslationToolSession(parent: CoroutineScope) {
         }
         if (timeoutMillis != null) {
             val deadline = scope.launch {
-                delay(timeoutMillis)
+                delay(timeoutMillis.milliseconds)
                 if (work.isActive) {
                     work.cancel()
                     onTimeout()

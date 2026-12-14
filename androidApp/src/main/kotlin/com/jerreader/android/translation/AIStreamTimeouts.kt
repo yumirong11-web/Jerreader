@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A streamed answer went [AIStreamingPolicy] too long without new text, or
@@ -44,7 +45,7 @@ suspend fun <T> withStreamTimeouts(
                 if (now >= minOf(quietUntil, endsAt)) {
                     throw AIStreamTimeoutException(wentQuiet = quietUntil <= endsAt)
                 }
-                delay(minOf(quietUntil, endsAt) - now)
+                delay((minOf(quietUntil, endsAt) - now).milliseconds)
             }
         }
         try {
@@ -74,7 +75,7 @@ suspend fun <T> streamWithPartials(
         latest.filterNotNull().collect { text ->
             if (!open.get()) return@collect
             onPartial(text)
-            delay(intervalMillis)
+            delay(intervalMillis.milliseconds)
         }
     }
     try {

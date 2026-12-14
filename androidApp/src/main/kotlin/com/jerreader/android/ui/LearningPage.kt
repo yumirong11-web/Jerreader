@@ -76,6 +76,7 @@ import com.jerreader.shared.ui.jerreaderReveal
 import com.jerreader.shared.ui.plainSecondary
 import com.jerreader.shared.ui.withSystemLineHeights
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * One scroll owner per tool, including large vocabulary collections: the iOS
@@ -519,7 +520,7 @@ internal fun Modifier.learningStagger(order: Int?, active: Boolean): Modifier = 
 internal fun rememberLearningStaggerWindow(): Boolean {
     var active by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        delay(700)
+        delay(700.milliseconds)
         active = false
     }
     return active

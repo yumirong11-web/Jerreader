@@ -60,6 +60,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.time.Duration.Companion.milliseconds
 
 data class TranslationHttpResponse(val statusCode: Int, val body: String)
 
@@ -896,7 +897,7 @@ class ConfiguredTranslationService(
         for (attempt in 0 until attempts) {
             if (attempt > 0) {
                 if (!canRetry()) break
-                delay(PLAN_RETRY_DELAY_MILLIS)
+                delay(PLAN_RETRY_DELAY_MILLIS.milliseconds)
             }
             try {
                 return request(quick)

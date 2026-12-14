@@ -196,6 +196,7 @@ import org.readium.r2.shared.publication.services.positions
 import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.getOrElse
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalReadiumApi::class)
 class ReaderActivity : AppCompatActivity() {
@@ -561,7 +562,7 @@ class ReaderActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     refreshChapterEstimate()
-                    delay(CHAPTER_ESTIMATE_REFRESH_MILLIS)
+                    delay(CHAPTER_ESTIMATE_REFRESH_MILLIS.milliseconds)
                 }
             }
         }
@@ -626,7 +627,7 @@ class ReaderActivity : AppCompatActivity() {
 
     private suspend fun resolveAndOpenPublication() {
         try {
-            withTimeout(READER_OPEN_TIMEOUT_MILLIS) {
+            withTimeout(READER_OPEN_TIMEOUT_MILLIS.milliseconds) {
                 resolveAndOpenPublicationWithinTimeout()
             }
         } catch (_: TimeoutCancellationException) {
@@ -1060,7 +1061,7 @@ class ReaderActivity : AppCompatActivity() {
             isChromeAutoHideSuspended || isFinishing || isDestroyed
         ) return
         chromeAutoHideJob = lifecycleScope.launch {
-            delay(ReaderInterfaceDefaults.IMMERSIVE_CHROME_AUTO_HIDE_MILLIS)
+            delay(ReaderInterfaceDefaults.IMMERSIVE_CHROME_AUTO_HIDE_MILLIS.milliseconds)
             chromeAutoHideJob = null
             if (layoutMode == ReaderLayoutMode.IMMERSIVE && !isChromeAutoHideSuspended) {
                 setControlsVisible(false)
@@ -1210,7 +1211,7 @@ class ReaderActivity : AppCompatActivity() {
             !isExpandingCrossPage
         if (!shows) return
         LaunchedEffect(Unit) {
-            delay(QUICK_TRANSLATION_INDICATOR_AUTO_EXIT_MILLIS)
+            delay(QUICK_TRANSLATION_INDICATOR_AUTO_EXIT_MILLIS.milliseconds)
             isQuickTranslationIndicatorVisible = false
         }
         val unit = if (translationPreferences.quickTranslationUnit ==
@@ -3734,7 +3735,7 @@ class ReaderActivity : AppCompatActivity() {
         retryCooldownJob?.cancel()
         retryCooldownSource = source
         retryCooldownJob = lifecycleScope.launch {
-            delay(RETRY_COOLDOWN_MILLIS)
+            delay(RETRY_COOLDOWN_MILLIS.milliseconds)
             retryCooldownSource = null
         }
     }
@@ -3745,7 +3746,7 @@ class ReaderActivity : AppCompatActivity() {
         val toast = ReaderToast(text, (cardToast?.id ?: 0L) + 1)
         cardToast = toast
         cardToastJob = lifecycleScope.launch {
-            delay(millis)
+            delay(millis.milliseconds)
             if (cardToast == toast) cardToast = null
         }
     }

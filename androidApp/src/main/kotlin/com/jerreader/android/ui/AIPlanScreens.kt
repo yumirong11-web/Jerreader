@@ -355,7 +355,7 @@ private fun ClaudePlanCard() {
         )
         PlanFacts(
             listOf(
-                "Max 每月 \$100、Ultra 每月 \$200，每个账单周期刷新，不累积",
+                $$"Max 每月 $100、Ultra 每月 $200，每个账单周期刷新，不累积",
                 "只用于 API，不能给 Claude Code 用"
             )
         )

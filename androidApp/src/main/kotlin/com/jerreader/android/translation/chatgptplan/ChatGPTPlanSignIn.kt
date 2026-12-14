@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.milliseconds
 
 class ChatGPTPlanSignInOutcome(
     val account: ChatGPTPlanAccount,
@@ -97,11 +98,11 @@ object ChatGPTPlanSignIn {
             lifecycle?.addObserver(observer)
             watcher = launch {
                 returns.receive()
-                delay(RETURN_GRACE_MILLIS)
+                delay(RETURN_GRACE_MILLIS.milliseconds)
                 server.fail(ChatGPTPlanError.Cancelled())
             }
             openBrowser(activity, authorization.url)
-            val target = withTimeoutOrNull(SIGN_IN_TIMEOUT_MILLIS) { server.callbackTarget() }
+            val target = withTimeoutOrNull(SIGN_IN_TIMEOUT_MILLIS.milliseconds) { server.callbackTarget() }
                 ?: throw ChatGPTPlanError.Cancelled()
             val callback = ChatGPTPlanCallback.parse(target, authorization)
             watcher.cancel()

@@ -27,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The AI chips of the translation card, offline (2.1.0 §4–§5): an answer
@@ -86,7 +87,7 @@ class ReaderAIActionsTest {
         actions.collapse()
         assertNull(actions.barState(card).selected)
         service.release()
-        delay(150)
+        delay(150.milliseconds)
         assertNull(actions.barState(card).result)
         assertTrue(actions.snapshots.value.results.isEmpty())
 
@@ -122,7 +123,7 @@ class ReaderAIActionsTest {
         // The card closes while the answer is still being written.
         actions.reset()
         service.release()
-        delay(150)
+        delay(150.milliseconds)
         assertNull(actions.barState(card).selected)
         assertNull(actions.barState(card).result)
 
@@ -207,20 +208,22 @@ class ReaderAIActionsTest {
         actions: ReaderAIActions,
         shownCard: ReaderAIActions.Card = card,
         condition: (AIResultState) -> Boolean
-    ): AIResultState = withTimeout(5_000) {
+    ): AIResultState = withTimeout(5_000.milliseconds) {
         var found: AIResultState? = null
         while (found == null) {
             found = actions.barState(shownCard).result?.takeIf(condition)
-            if (found == null) delay(10)
+            if (found == null) delay(10.milliseconds)
         }
         checkNotNull(found)
     }
 
-    private suspend fun awaitFollowUp(actions: ReaderAIActions, index: Int): AIResultState = withTimeout(5_000) {
+    private suspend fun awaitFollowUp(actions: ReaderAIActions, index: Int): AIResultState = withTimeout(
+        5_000.milliseconds
+    ) {
         var found: AIResultState? = null
         while (found == null) {
             found = actions.barState(card).followUps.getOrNull(index)?.answer?.takeIf { it is AIResultState.Done }
-            if (found == null) delay(10)
+            if (found == null) delay(10.milliseconds)
         }
         checkNotNull(found)
     }

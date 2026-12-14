@@ -83,6 +83,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.style.TextAlign
 import com.jerreader.shared.library.LibraryNaturalOrder
+import kotlin.time.Duration.Companion.milliseconds
 
 data class LibraryUiState(
     val books: List<LibraryBook> = emptyList(),
@@ -320,7 +321,7 @@ fun JerreaderLibraryApp(
     var isShelfRevealOpen by rememberSaveable { mutableStateOf(true) }
     if (!state.isLoading && isShelfRevealOpen) {
         LaunchedEffect(Unit) {
-            delay(SHELF_REVEAL_WINDOW_MILLIS)
+            delay(SHELF_REVEAL_WINDOW_MILLIS.milliseconds)
             isShelfRevealOpen = false
         }
     }
@@ -330,7 +331,7 @@ fun JerreaderLibraryApp(
     // hero's relative time keeps up.
     val nowMillis by produceState(currentEpochMillis()) {
         while (true) {
-            delay(MINUTE_MILLIS - currentEpochMillis().mod(MINUTE_MILLIS))
+            delay((MINUTE_MILLIS - currentEpochMillis().mod(MINUTE_MILLIS)).milliseconds)
             value = currentEpochMillis()
         }
     }
@@ -701,7 +702,7 @@ fun JerreaderLibraryApp(
 
             state.message?.let { message ->
                 LaunchedEffect(message) {
-                    delay(MESSAGE_DISPLAY_MILLIS)
+                    delay(MESSAGE_DISPLAY_MILLIS.milliseconds)
                     onDismissMessage()
                 }
             }

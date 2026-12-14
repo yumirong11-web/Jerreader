@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Saves where the reader is and how long they have read, without holding the
@@ -87,7 +88,7 @@ internal class ReadingSessionRecorder(
             pending = Position(id, locatorJson, progress, ++sequence)
             debounceJob?.cancel()
             debounceJob = writeScope.launch {
-                delay(debounceMillis)
+                delay(debounceMillis.milliseconds)
                 savePendingPosition()
             }
         }

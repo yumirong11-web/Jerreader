@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class TranslationToolSessionTest {
     @Test
@@ -34,7 +35,7 @@ class TranslationToolSessionTest {
                 runCatchingActive { withContext(NonCancellable) { response.await() } }
                     .onSuccess { displayed = it }
             }
-            withTimeout(2_000) { expired.await() }
+            withTimeout(2_000.milliseconds) { expired.await() }
             assertFalse(loading)
             response.complete("late response")
             work.join()
@@ -56,7 +57,7 @@ class TranslationToolSessionTest {
                 CompletableDeferred<Unit>().await()
             }
             session.invalidate()
-            delay(50)
+            delay(50.milliseconds)
             assertEquals(0, expired)
         } finally {
             parent.cancel()

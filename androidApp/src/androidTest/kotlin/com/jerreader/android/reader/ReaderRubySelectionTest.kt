@@ -36,6 +36,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.1.0: furigana are painted as one region with the kanji they belong to.
@@ -146,7 +147,7 @@ class ReaderRubySelectionTest {
     private suspend fun awaitCardState(activity: ReaderActivity, expected: TranslationCardState, label: String) {
         repeat(60) {
             if (withContext(Dispatchers.Main) { activity.currentTranslationState } == expected) return
-            delay(50)
+            delay(50.milliseconds)
         }
         val shown = withContext(Dispatchers.Main) { activity.currentTranslationState }
         fail("$label: the card shows $shown instead of the final translation")
@@ -262,7 +263,7 @@ class ReaderRubySelectionTest {
     private suspend fun awaitNote(records: ReaderRecordRepository, bookId: String): ReadingAnnotationEntity {
         repeat(60) {
             records.observeAnnotations(bookId).first().singleOrNull()?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("The note was not saved")
     }
@@ -270,7 +271,7 @@ class ReaderRubySelectionTest {
     private suspend fun awaitEditor(activity: ReaderActivity, label: String): Triple<String, String?, String> {
         repeat(60) {
             withContext(Dispatchers.Main) { activity.annotationEditorForTesting }?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("No note editor opened for $label")
     }
@@ -302,7 +303,7 @@ class ReaderRubySelectionTest {
     private suspend fun awaitGeometry(activity: ReaderActivity, overlayId: String): JSONObject {
         repeat(60) {
             evaluate(activity, geometryScript(overlayId))?.let(::decodeJsonObject)?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Nothing was painted in #$overlayId")
     }
@@ -348,7 +349,7 @@ class ReaderRubySelectionTest {
             )?.let(::decodeJsonObject)?.let { json ->
                 return PointF(json.getDouble("x").toFloat(), json.getDouble("y").toFloat())
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay out #$id")
     }
@@ -365,10 +366,10 @@ class ReaderRubySelectionTest {
             if (applied != null && applied.verticalText == vertical &&
                 evaluate(activity, "document.getElementById('ruby-sentence') !== null") == "true"
             ) {
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 return
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay the book out with orientation=$orientation")
     }
@@ -376,7 +377,7 @@ class ReaderRubySelectionTest {
     private suspend fun awaitScript(activity: ReaderActivity, condition: String) {
         repeat(60) {
             if (evaluate(activity, "($condition)") == "true") return
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Timed out waiting for: $condition")
     }

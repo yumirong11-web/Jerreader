@@ -6,6 +6,7 @@ import com.jerreader.shared.translation.*
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 class OnDeviceTranslationServiceTest {
     private class Backend : LocalTranslationBackend {
@@ -18,14 +19,14 @@ class OnDeviceTranslationServiceTest {
         var downloadDelay = 0L
         override suspend fun installedLanguages() = installed.toSet()
         override suspend fun download(language: LanguageCode, wifiOnly: Boolean) {
-            downloads++; delay(downloadDelay)
+            downloads++; delay(downloadDelay.milliseconds)
             check(!failDownload)
             installed += language
         }
         override suspend fun delete(language: LanguageCode) { installed -= language }
         override suspend fun translate(text: String, source: LanguageCode, target: LanguageCode): String {
             calls++; active++; peak = maxOf(peak, active)
-            try { delay(10); return "译文" } finally { active-- }
+            try { delay(10.milliseconds); return "译文" } finally { active-- }
         }
     }
     private val request = TranslationRequest("This is a sentence.", ENGLISH)

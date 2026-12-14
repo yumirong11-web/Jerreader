@@ -28,6 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.2.2 §6.3 on a device: a real comic session saving to Room. One-, two- and
@@ -96,7 +97,7 @@ class ComicReaderProgressTest {
             withSession(book.id) { session ->
                 if (count == 1) {
                     // Open, but the page not yet on screen: nothing saved, still unread.
-                    delay(500)
+                    delay(500.milliseconds)
                     val unshown = checkNotNull(graph.repository.book(book.id))
                     assertNull("$count pages: a position before the page showed", unshown.locatorJson)
                     assertEquals(0.0, unshown.lastReadProgress, 0.0)
@@ -123,7 +124,7 @@ class ComicReaderProgressTest {
             withSession(book.id) { session ->
                 assertEquals("$count pages: reopened page", count - 1, onMain { session.currentPage })
                 assertEquals("$count pages: reopened footer", 1.0, onMain { session.displayProgress }, 0.0)
-                delay(300)
+                delay(300.milliseconds)
                 awaitSaved(book.id, page = count - 1, progress = 1.0)
             }
 
@@ -149,7 +150,7 @@ class ComicReaderProgressTest {
                     ComicLoadState.Loading -> Unit
                 }
                 if (ready) break
-                delay(100)
+                delay(100.milliseconds)
             }
             assertTrue("the comic did not load within 10 seconds", ready)
             block(session)
@@ -180,7 +181,7 @@ class ComicReaderProgressTest {
                 )
                 return saved
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         throw AssertionError(
             "expected page $page at $progress; Room has ${last?.locatorJson} at ${last?.lastReadProgress}"
@@ -190,7 +191,7 @@ class ComicReaderProgressTest {
     private suspend fun awaitBookmark(bookId: String): ReadingBookmarkEntity {
         repeat(100) {
             graph.readerRecords.observeBookmarks(bookId).first().firstOrNull()?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         throw AssertionError("no bookmark was saved")
     }

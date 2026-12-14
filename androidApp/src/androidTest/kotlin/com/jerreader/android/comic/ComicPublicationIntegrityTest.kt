@@ -42,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.5.0 §3, 书籍文件不可变 on a device: the paths the shelf sections add
@@ -112,9 +113,9 @@ class ComicPublicationIntegrityTest {
                 // A tap in the middle of a page with no text, then a box:
                 // both read the page from the library copy.
                 onMain { session.tap(1, Offset(0.5f, 0.5f), ComicTapZone.MIDDLE, SystemClock.uptimeMillis()) }
-                delay(1_500)
+                delay(1_500.milliseconds)
                 onMain { session.box(1, ComicUnitRect(0.2, 0.2, 0.5, 0.5)) }
-                delay(1_500)
+                delay(1_500.milliseconds)
                 onMain { session.pause() }
             }
             awaitClosedCheck()
@@ -187,7 +188,7 @@ class ComicPublicationIntegrityTest {
                 for (attempt in 0 until 100) {
                     state = onMain { session.loadState }
                     if (state != ComicLoadState.Loading) break
-                    delay(100)
+                    delay(100.milliseconds)
                 }
                 assertTrue("a changed copy must not open: $state", state is ComicLoadState.Failed)
                 assertEquals(
@@ -221,7 +222,7 @@ class ComicPublicationIntegrityTest {
     }
 
     /** The session's own check after closing runs on the app's scope; let it finish first. */
-    private suspend fun awaitClosedCheck() = delay(500)
+    private suspend fun awaitClosedCheck() = delay(500.milliseconds)
 
     private suspend fun <T> onMain(block: suspend () -> T): T = withContext(Dispatchers.Main) { block() }
 
@@ -237,7 +238,7 @@ class ComicPublicationIntegrityTest {
                     ComicLoadState.Loading -> Unit
                 }
                 if (ready) break
-                delay(100)
+                delay(100.milliseconds)
             }
             assertTrue("the comic did not load within 10 seconds", ready)
             block(session)

@@ -39,6 +39,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.1.0 on a real Japanese book with furigana: each reading is painted in one
@@ -237,7 +238,7 @@ class ReaderRealRubyBookTest {
         // The menu of an earlier press may still be open; a fresh press must make its own selection.
         withContext(Dispatchers.Main) { activity.closeSelectionMenuForTesting() }
         evaluate(activity, "(() => { getSelection().removeAllRanges(); return true; })()")
-        delay(300)
+        delay(300.milliseconds)
         val point = screenPoint(activity, css)
         if (point == null) {
             problems += "$step: the page's WebView is not on screen"
@@ -408,7 +409,7 @@ class ReaderRealRubyBookTest {
         val point = ruby.tail?.let { screenPoint(activity, it) } ?: return
         // The centre press's menu may still be open; a fresh one must open.
         withContext(Dispatchers.Main) { activity.closeSelectionMenuForTesting() }
-        delay(300)
+        delay(300.milliseconds)
         val menus = withContext(Dispatchers.Main) { activity.selectionMenusOpenedForTesting() }
         val traced = ruby.tail?.let { traceAim(activity, it) }
         longPress(point)
@@ -417,7 +418,7 @@ class ReaderRealRubyBookTest {
             observed = evaluate(activity, tailSelectionScript(ruby.index))?.let(::decodeJsonObject)
             val state = observed?.optString("state")
             if (state == "holds" || state == "misses") break
-            delay(100)
+            delay(100.milliseconds)
         }
         val state = observed?.optString("state") ?: "unknown"
         val wordStartsAfter = observed?.opt("wordStartsAfter")
@@ -574,7 +575,7 @@ class ReaderRealRubyBookTest {
     private suspend fun awaitCardState(activity: ReaderActivity, expected: TranslationCardState, step: String) {
         repeat(60) {
             if (withContext(Dispatchers.Main) { activity.currentTranslationState } == expected) return
-            delay(50)
+            delay(50.milliseconds)
         }
         val shown = withContext(Dispatchers.Main) { activity.currentTranslationState }
         problems += "$step: the card does not show the final translation (it shows a ${shown?.let { it::class.simpleName }})"
@@ -631,12 +632,12 @@ class ReaderRealRubyBookTest {
         repeat(50) {
             val now = withContext(Dispatchers.Main) { navigator(activity)?.currentLocator?.value }
             if (now != null && now != before && pageReady(activity)) {
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 return
             }
-            delay(100)
+            delay(100.milliseconds)
         }
-        delay(SETTLE_MILLIS)
+        delay(SETTLE_MILLIS.milliseconds)
     }
 
     /** Sets 排版方向 and waits for a page laid out with it; returns whether the text runs vertically. */
@@ -653,10 +654,10 @@ class ReaderRealRubyBookTest {
         repeat(150) {
             val applied = withContext(Dispatchers.Main) { navigator(activity)?.settings?.value }
             if (applied != null && (forced == null || applied.verticalText == forced) && pageReady(activity)) {
-                delay(SETTLE_MILLIS)
+                delay(SETTLE_MILLIS.milliseconds)
                 return applied.verticalText
             }
-            delay(100)
+            delay(100.milliseconds)
         }
         error("Readium did not lay the book out with orientation=$orientation")
     }
@@ -669,7 +670,7 @@ class ReaderRealRubyBookTest {
     private suspend fun awaitGeometry(activity: ReaderActivity, overlayId: String, step: String): JSONObject? {
         repeat(60) {
             evaluate(activity, geometryScript(overlayId))?.let(::decodeJsonObject)?.let { return it }
-            delay(100)
+            delay(100.milliseconds)
         }
         problems += "$step: nothing was painted in #$overlayId"
         capture(activity, "android-realruby-$step-failure", null)
@@ -679,7 +680,7 @@ class ReaderRealRubyBookTest {
     private suspend fun awaitScript(activity: ReaderActivity, condition: String): Boolean {
         repeat(60) {
             if (evaluate(activity, "($condition)") == "true") return true
-            delay(100)
+            delay(100.milliseconds)
         }
         return false
     }

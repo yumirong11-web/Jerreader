@@ -24,6 +24,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 2.5.0 整页翻译's flow, without a device: the controller with a fake reader
@@ -151,8 +152,8 @@ class ComicPageTranslationControllerTest {
 
     private suspend fun waitUntil(what: String, condition: () -> Boolean) {
         try {
-            withTimeout(5_000) {
-                while (!condition()) delay(10)
+            withTimeout(5_000.milliseconds) {
+                while (!condition()) delay(10.milliseconds)
             }
         } catch (timeout: Exception) {
             throw AssertionError("timed out waiting for $what", timeout)
@@ -160,7 +161,7 @@ class ComicPageTranslationControllerTest {
     }
 
     /** Lets work that should not happen have its chance to. */
-    private suspend fun settle() = delay(150)
+    private suspend fun settle() = delay(150.milliseconds)
 
     /** 整页翻译 › 只翻这一页 (or 一直开着) on [scan], read at once. */
     private suspend fun Harness.translate(scan: ComicPageScan, keepsOn: Boolean = false) {

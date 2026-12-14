@@ -107,6 +107,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 // The 书架 (library) screen's 2.0 building blocks, mirroring iOS
 // Jerreader/Features/Library/LibraryShelfViews.swift. JerreaderLibraryApp owns
@@ -211,7 +212,7 @@ internal fun libraryFormatLabel(sourceFormat: String): String = when {
 /** A [delay] stretched by the system animator scale, like the animation that follows it. */
 private suspend fun libraryMotionDelay(millis: Long) {
     val scale = currentCoroutineContext()[MotionDurationScale]?.scaleFactor ?: 1f
-    if (millis > 0 && scale > 0f) delay((millis * scale).toLong())
+    if (millis > 0 && scale > 0f) delay((millis * scale).toLong().milliseconds)
 }
 
 // endregion

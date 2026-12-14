@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Only this boundary knows how the platform downloads or runs translation models. */
 interface LocalTranslationBackend {
@@ -63,7 +64,7 @@ class OnDeviceTranslationService(
         if (!modelLock.tryLock()) return
         state.update { it.copy(workingLanguage = language, message = null) }
         try {
-            withTimeout(modelTimeoutMillis) { backend.download(language, wifiOnly) }
+            withTimeout(modelTimeoutMillis.milliseconds) { backend.download(language, wifiOnly) }
             val installed = readInstalled()
             check(language in installed)
             state.update { it.copy(message = "${language.modelTitle()}语言包已就绪，可离线翻译。") }

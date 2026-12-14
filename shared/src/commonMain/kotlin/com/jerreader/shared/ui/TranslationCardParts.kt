@@ -94,6 +94,7 @@ import androidx.compose.ui.unit.sp
 import com.jerreader.shared.domain.LanguageCode
 import com.jerreader.shared.translation.ReaderTextNormalizer
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 // The 2.6.0 pieces of the floating translation card (docs: CARD_REDESIGN):
 // the frame both readers share, a comic's 原文 (the header's toggle and the
@@ -296,9 +297,9 @@ internal fun TranslationSkeleton(detail: String, title: String, modifier: Modifi
     var showsDetail by remember { mutableStateOf(false) }
     val sweep = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(500)
+        delay(500.milliseconds)
         sweeping = !reduceMotion && (coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
-        delay(1_500)
+        delay(1_500.milliseconds)
         showsDetail = detail.isNotBlank()
     }
     LaunchedEffect(sweeping) {
@@ -627,7 +628,7 @@ internal fun TranslationCardSourceSection(
     val editing = editor != null
     LaunchedEffect(editing, if (editing) cardMaxHeight else null) {
         // Once it is laid out (and the new content has started to fade in).
-        delay(60)
+        delay(60.milliseconds)
         if (editing) editorRequester.bringIntoView() else sectionRequester.bringIntoView()
     }
     // The section fades in when it opens; it closes at once.
@@ -885,7 +886,7 @@ internal fun TranslationSourceEditor(
     ) ?: TranslationSourceEditorPlan.smallest
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) {
-        delay(200)
+        delay(200.milliseconds)
         runCatching { focus.requestFocus() }
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
