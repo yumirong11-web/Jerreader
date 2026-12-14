@@ -40,3 +40,6 @@ gradle/gradle-daemon-jvm.properties
 
 # Android Studio build output
 /androidApp/debug/
+
+# Local live-test credentials (never commit)
+/.openrouter-api-key
